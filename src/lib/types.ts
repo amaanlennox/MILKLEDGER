@@ -1,15 +1,20 @@
+export type MilkType = "cow" | "buffalo";
+
 export interface Customer {
   id: string;
   name: string;
-  defaultQuantity: number;
-  defaultRate: number;
+  milkTypes: MilkType[];
+  cowRate: number;
+  buffaloRate: number;
 }
 
 export interface MilkEntry {
   id: string;
   customerId: string;
-  date: string; // ISO string for date
-  quantity: number;
-  rate: number;
+  date: string; // YYYY-MM-DD
+  cowQuantity: number;
+  cowRate: number;
+  buffaloQuantity: number;
+  buffaloRate: number;
   total: number;
 }

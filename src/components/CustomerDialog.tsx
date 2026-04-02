@@ -19,12 +19,14 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/AppContext";
-import type { Customer } from "@/lib/types";
+import type { Customer, MilkType } from "@/lib/types";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "./ui/checkbox";
 
 interface CustomerDialogProps {
   open: boolean;
@@ -32,22 +34,29 @@ interface CustomerDialogProps {
   customer: Customer | null;
 }
 
+const milkTypes: { id: MilkType; label: string }[] = [
+    { id: 'cow', label: 'Cow Milk' },
+    { id: 'buffalo', label: 'Buffalo Milk' },
+];
+
 export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogProps) {
   const { addCustomer, updateCustomer, t } = useAppContext();
   const { toast } = useToast();
 
   const formSchema = z.object({
     name: z.string().min(1, { message: t('customerRequired') }),
-    defaultQuantity: z.coerce.number().min(0).optional().default(0),
-    defaultRate: z.coerce.number().min(0, { message: t('rateRequired') }),
+    milkTypes: z.array(z.string()).refine(value => value.some(v => v), { message: t('milkTypeRequired') }),
+    cowRate: z.coerce.number().min(0),
+    buffaloRate: z.coerce.number().min(0),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      defaultQuantity: 1,
-      defaultRate: 0,
+      milkTypes: ['cow'],
+      cowRate: 0,
+      buffaloRate: 0,
     },
   });
 
@@ -56,29 +65,38 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
       if (customer) {
         form.reset({
           name: customer.name,
-          defaultQuantity: customer.defaultQuantity,
-          defaultRate: customer.defaultRate,
+          milkTypes: customer.milkTypes,
+          cowRate: customer.cowRate,
+          buffaloRate: customer.buffaloRate,
         });
       } else {
         form.reset({
           name: "",
-          defaultQuantity: 1,
-          defaultRate: 50,
+          milkTypes: ['cow'],
+          cowRate: 50,
+          buffaloRate: 60,
         });
       }
     }
   }, [customer, open, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    const customerData = {
+      ...values,
+      milkTypes: values.milkTypes as MilkType[],
+    };
+
     if (customer) {
-      updateCustomer({ ...customer, ...values });
+      updateCustomer({ ...customer, ...customerData });
       toast({ title: t('save'), description: `${values.name} data updated.`});
     } else {
-      addCustomer(values);
+      addCustomer(customerData);
       toast({ title: t('save'), description: `${values.name} added.`});
     }
     onOpenChange(false);
   }
+  
+  const watchedMilkTypes = form.watch('milkTypes');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -90,7 +108,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
             <FormField
               control={form.control}
               name="name"
@@ -104,32 +122,86 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 </FormItem>
               )}
             />
+
             <FormField
-              control={form.control}
-              name="defaultQuantity"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('defaultMilkQuantity')}</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.1" placeholder="1" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="defaultRate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('ratePerLitre')}</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" placeholder="50" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                control={form.control}
+                name="milkTypes"
+                render={() => (
+                    <FormItem>
+                    <div className="mb-4">
+                        <FormLabel className="text-base">{t('milkType')}</FormLabel>
+                        <FormDescription>{t('selectMilkTypes')}</FormDescription>
+                    </div>
+                    {milkTypes.map((item) => (
+                        <FormField
+                        key={item.id}
+                        control={form.control}
+                        name="milkTypes"
+                        render={({ field }) => {
+                            return (
+                            <FormItem
+                                key={item.id}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                                <FormControl>
+                                <Checkbox
+                                    checked={field.value?.includes(item.id)}
+                                    onCheckedChange={(checked) => {
+                                    return checked
+                                        ? field.onChange([...(field.value || []), item.id])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                            (value) => value !== item.id
+                                            )
+                                        )
+                                    }}
+                                />
+                                </FormControl>
+                                <FormLabel className="font-normal capitalize">
+                                    {t(item.id as 'cow' | 'buffalo')}
+                                </FormLabel>
+                            </FormItem>
+                            )
+                        }}
+                        />
+                    ))}
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+
+            {watchedMilkTypes.includes('cow') && (
+                <FormField
+                    control={form.control}
+                    name="cowRate"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('cowRatePerLitre')}</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="0.01" placeholder="50" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+
+            {watchedMilkTypes.includes('buffalo') && (
+                <FormField
+                    control={form.control}
+                    name="buffaloRate"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('buffaloRatePerLitre')}</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="0.01" placeholder="60" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 {t('cancel')}

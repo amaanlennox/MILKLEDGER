@@ -1,0 +1,163 @@
+"use client";
+
+import { useState, useEffect, Suspense } from 'react';
+import { useAppContext } from '@/context/AppContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarIcon, CheckCircle, ChevronLeft, Home } from 'lucide-react';
+import { format } from 'date-fns';
+import { Input } from '@/components/ui/input';
+import { Customer, MilkEntry } from '@/lib/types';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+
+function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
+    const { getEntry, addOrUpdateEntry, t } = useAppContext();
+    const { toast } = useToast();
+    const dateString = format(date, 'yyyy-MM-dd');
+
+    const [cowQuantity, setCowQuantity] = useState(0);
+    const [buffaloQuantity, setBuffaloQuantity] = useState(0);
+
+    const existingEntry = getEntry(customer.id, dateString);
+
+    useEffect(() => {
+        const entry = getEntry(customer.id, dateString);
+        setCowQuantity(entry?.cowQuantity || 0);
+        setBuffaloQuantity(entry?.buffaloQuantity || 0);
+    }, [date, customer.id, getEntry, dateString]);
+
+    const handleSave = () => {
+        addOrUpdateEntry({
+            customerId: customer.id,
+            date: dateString,
+            cowQuantity,
+            cowRate: customer.cowRate,
+            buffaloQuantity,
+            buffaloRate: customer.buffaloRate,
+        });
+        toast({
+            title: t('save'),
+            description: `Entry for ${customer.name} saved.`,
+        });
+    };
+
+    const total = (cowQuantity * customer.cowRate) + (buffaloQuantity * customer.buffaloRate);
+
+    return (
+        <Card>
+            <CardHeader className="flex-row items-center justify-between">
+                <CardTitle>{customer.name}</CardTitle>
+                {existingEntry && (cowQuantity > 0 || buffaloQuantity > 0) && <CheckCircle className="h-6 w-6 text-green-500" />}
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {customer.milkTypes.includes('cow') && (
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">{t('cowMilk')}</label>
+                        <div className="flex items-center gap-2">
+                            <Input 
+                                type="number" 
+                                value={cowQuantity} 
+                                onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
+                                className="h-12 text-lg"
+                                placeholder='Litre'
+                            />
+                            <span className="text-muted-foreground">x ₹{customer.cowRate}/L</span>
+                        </div>
+                    </div>
+                )}
+                {customer.milkTypes.includes('buffalo') && (
+                     <div className="space-y-2">
+                        <label className="text-sm font-medium">{t('buffaloMilk')}</label>
+                        <div className="flex items-center gap-2">
+                            <Input 
+                                type="number" 
+                                value={buffaloQuantity} 
+                                onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
+                                className="h-12 text-lg"
+                                placeholder='Litre'
+                            />
+                            <span className="text-muted-foreground">x ₹{customer.buffaloRate}/L</span>
+                        </div>
+                    </div>
+                )}
+            </CardContent>
+            <CardFooter className="flex-col items-stretch space-y-4">
+                 <div className="text-center p-4 bg-secondary rounded-lg">
+                    <p className="text-sm text-muted-foreground">{t('amount')}</p>
+                    <p className="text-3xl font-bold">₹{total.toFixed(2)}</p>
+                </div>
+                <Button onClick={handleSave} className="h-12 text-lg">{t('save')}</Button>
+            </CardFooter>
+        </Card>
+    )
+}
+
+function DailyEntryContent() {
+    const { customers, t } = useAppContext();
+    const searchParams = useSearchParams();
+    const dateParam = searchParams.get('date');
+    const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
+
+    return (
+        <div className="container mx-auto p-4 md:p-8">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
+                <div>
+                    <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+                        <Home className="w-4 h-4"/> {t('backToHome')}
+                    </Link>
+                    <h1 className="text-3xl font-bold">{t('dailyEntry')}</h1>
+                </div>
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className="w-full sm:w-[280px] justify-start text-left font-normal h-12 text-lg"
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {format(date, "PPP")}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={(d) => setDate(d || new Date())}
+                            initialFocus
+                        />
+                    </PopoverContent>
+                </Popover>
+            </div>
+
+            {customers.length > 0 ? (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {customers.map(customer => (
+                        <CustomerEntryCard key={customer.id} customer={customer} date={date} />
+                    ))}
+                </div>
+            ) : (
+                 <Card className="text-center py-12">
+                    <CardHeader>
+                        <CardTitle>{t('noCustomers')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Link href="/customers">
+                        <Button size="lg">{t('addCustomer')}</Button>
+                        </Link>
+                    </CardContent>
+                </Card>
+            )}
+        </div>
+    )
+}
+
+export default function DailyEntryPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <DailyEntryContent />
+        </Suspense>
+    )
+}

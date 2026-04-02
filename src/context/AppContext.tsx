@@ -1,8 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { Customer, MilkEntry } from '@/lib/types';
+import { Customer, MilkEntry, MilkType } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
+import { format, parseISO } from 'date-fns';
 
 interface AppContextType {
   customers: Customer[];
@@ -10,7 +11,8 @@ interface AppContextType {
   addCustomer: (customer: Omit<Customer, 'id'>) => void;
   updateCustomer: (customer: Customer) => void;
   deleteCustomer: (id: string) => void;
-  addEntry: (entry: Omit<MilkEntry, 'id'>) => void;
+  addOrUpdateEntry: (entry: Omit<MilkEntry, 'id' | 'total'>) => void;
+  getEntry: (customerId: string, date: string) => MilkEntry | undefined;
   getCustomerById: (id: string) => Customer | undefined;
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -55,23 +57,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setIsMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (isMounted) {
-      setToStorage('customers', customers);
-    }
-  }, [customers, isMounted]);
-
-  useEffect(() => {
-    if (isMounted) {
-      setToStorage('entries', entries);
-    }
-  }, [entries, isMounted]);
-  
-  useEffect(() => {
-    if (isMounted) {
-        setToStorage('language', language);
-    }
-  }, [language, isMounted]);
+  useEffect(() => { if (isMounted) setToStorage('customers', customers); }, [customers, isMounted]);
+  useEffect(() => { if (isMounted) setToStorage('entries', entries); }, [entries, isMounted]);
+  useEffect(() => { if (isMounted) setToStorage('language', language); }, [language, isMounted]);
 
   const addCustomer = useCallback((customer: Omit<Customer, 'id'>) => {
     const newCustomer = { ...customer, id: crypto.randomUUID() };
@@ -87,10 +75,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setEntries(prev => prev.filter(e => e.customerId !== id));
   }, []);
 
-  const addEntry = useCallback((entry: Omit<MilkEntry, 'id'>) => {
-    const newEntry = { ...entry, id: crypto.randomUUID() };
-    setEntries(prev => [...prev, newEntry]);
+  const addOrUpdateEntry = useCallback((entryData: Omit<MilkEntry, 'id' | 'total'>) => {
+    setEntries(prevEntries => {
+      const entryDate = entryData.date; // Expects "yyyy-MM-dd"
+      const existingEntryIndex = prevEntries.findIndex(e => e.customerId === entryData.customerId && e.date === entryDate);
+      
+      const total = (entryData.cowQuantity * entryData.cowRate) + (entryData.buffaloQuantity * entryData.buffaloRate);
+
+      if (existingEntryIndex > -1) {
+        const updatedEntries = [...prevEntries];
+        updatedEntries[existingEntryIndex] = { ...updatedEntries[existingEntryIndex], ...entryData, total };
+        return updatedEntries;
+      } else {
+        return [...prevEntries, { ...entryData, id: crypto.randomUUID(), total }];
+      }
+    });
   }, []);
+
+  const getEntry = useCallback((customerId: string, date: string): MilkEntry | undefined => {
+    return entries.find(e => e.customerId === customerId && e.date === date);
+  }, [entries]);
   
   const getCustomerById = useCallback((id: string) => {
     return customers.find(c => c.id === id);
@@ -105,11 +109,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [language]);
 
   if (!isMounted) {
-    return null;
+    return null; // or a loading spinner
   }
 
   return (
-    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addEntry, getCustomerById, language, setLanguage, t }}>
+    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, language, setLanguage, t }}>
       {children}
     </AppContext.Provider>
   );

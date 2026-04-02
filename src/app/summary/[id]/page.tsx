@@ -6,8 +6,10 @@ import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { format, getMonth, getYear, setMonth, setYear } from "date-fns";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function SummaryPage() {
     const params = useParams();
@@ -16,29 +18,50 @@ export default function SummaryPage() {
 
     const customer = getCustomerById(id);
     
-    const { monthlyEntries, totalMilk, totalAmount } = useMemo(() => {
-        const now = new Date();
-        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    const [selectedDate, setSelectedDate] = useState(new Date());
+
+    const { monthlyEntries, totals } = useMemo(() => {
+        const year = getYear(selectedDate);
+        const month = getMonth(selectedDate);
 
         const filteredEntries = entries.filter(entry => {
             const entryDate = new Date(entry.date);
-            return entry.customerId === id && entryDate >= firstDay && entryDate <= lastDay;
+            return entry.customerId === id && getYear(entryDate) === year && getMonth(entryDate) === month;
         });
 
-        const sortedEntries = filteredEntries.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        const sortedEntries = filteredEntries.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-        const totalMilk = sortedEntries.reduce((acc, entry) => acc + entry.quantity, 0);
-        const totalAmount = sortedEntries.reduce((acc, entry) => acc + entry.total, 0);
+        const totals = sortedEntries.reduce((acc, entry) => {
+            acc.cowQuantity += entry.cowQuantity;
+            acc.buffaloQuantity += entry.buffaloQuantity;
+            acc.totalAmount += entry.total;
+            return acc;
+        }, { cowQuantity: 0, buffaloQuantity: 0, totalAmount: 0 });
 
-        return { monthlyEntries: sortedEntries, totalMilk, totalAmount };
-    }, [entries, id]);
+        return { monthlyEntries: sortedEntries, totals };
+    }, [entries, id, selectedDate]);
     
     const [currentMonthName, setCurrentMonthName] = useState('');
     useEffect(() => {
-        setCurrentMonthName(new Date().toLocaleString(t('language') === 'hi' ? 'hi-IN' : 'en-US', { month: 'long', year: 'numeric' }));
-    }, [t]);
+        setCurrentMonthName(format(selectedDate, 'LLLL yyyy'));
+    }, [selectedDate, t]);
 
+    const handleMonthChange = (direction: 'prev' | 'next') => {
+        const newDate = new Date(selectedDate);
+        newDate.setMonth(newDate.getMonth() + (direction === 'prev' ? -1 : 1));
+        setSelectedDate(newDate);
+    }
+    
+    const handleYearSelect = (year: string) => {
+        setSelectedDate(setYear(selectedDate, parseInt(year)));
+    }
+
+    const handleMonthSelect = (month: string) => {
+        setSelectedDate(setMonth(selectedDate, parseInt(month)));
+    }
+    
+    const years = useMemo(() => Array.from(new Set(entries.map(e => getYear(new Date(e.date))))).sort((a, b) => b - a), [entries]);
+    const months = useMemo(() => Array.from({length: 12}, (_, i) => ({value: i, name: format(new Date(2000, i), 'LLLL')})), []);
 
     if (!customer) {
         return (
@@ -54,22 +77,52 @@ export default function SummaryPage() {
 
     return (
         <div className="container mx-auto p-4 md:p-8">
-            <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
-                <ChevronLeft className="w-4 h-4"/> {t('backToHome')}
+            <Link href="/summary" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+                <ChevronLeft className="w-4 h-4"/> {t('backToSummary')}
             </Link>
-            <h1 className="text-3xl font-bold mb-2">{t('monthlySummary')}</h1>
-            <p className="text-xl text-muted-foreground mb-6">{customer.name} - {currentMonthName}</p>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold">{t('monthlySummary')}</h1>
+                    <p className="text-xl text-muted-foreground">{customer.name}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Select value={getMonth(selectedDate).toString()} onValueChange={handleMonthSelect}>
+                        <SelectTrigger className="w-[120px]">
+                            <SelectValue placeholder={t('month')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {months.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Select value={getYear(selectedDate).toString()} onValueChange={handleYearSelect}>
+                        <SelectTrigger className="w-[100px]">
+                            <SelectValue placeholder={t('year')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
 
             <Card>
                 <CardHeader>
-                    <div className="grid grid-cols-2 gap-4 text-center">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                        {customer.milkTypes.includes('cow') && (
+                            <div>
+                                <p className="text-sm text-muted-foreground">{t('totalCowMilk')}</p>
+                                <p className="text-3xl font-bold">{totals.cowQuantity.toFixed(2)} L</p>
+                            </div>
+                        )}
+                        {customer.milkTypes.includes('buffalo') && (
                         <div>
-                            <p className="text-sm text-muted-foreground">{t('totalMilk')}</p>
-                            <p className="text-3xl font-bold">{totalMilk.toFixed(2)} L</p>
+                            <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}</p>
+                            <p className="text-3xl font-bold">{totals.buffaloQuantity.toFixed(2)} L</p>
                         </div>
+                        )}
                         <div>
                             <p className="text-sm text-muted-foreground">{t('totalAmount')}</p>
-                            <p className="text-3xl font-bold">₹{totalAmount.toFixed(2)}</p>
+                            <p className="text-3xl font-bold">₹{totals.totalAmount.toFixed(2)}</p>
                         </div>
                     </div>
                 </CardHeader>
@@ -78,31 +131,38 @@ export default function SummaryPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t('date')}</TableHead>
-                                <TableHead className="text-right">{t('quantityInLitre')}</TableHead>
-                                <TableHead className="text-right">{t('rate')}</TableHead>
+                                {customer.milkTypes.includes('cow') && <TableHead className="text-right">{t('cowMilk')} (L)</TableHead>}
+                                {customer.milkTypes.includes('buffalo') && <TableHead className="text-right">{t('buffaloMilk')} (L)</TableHead>}
                                 <TableHead className="text-right">{t('amount')}</TableHead>
+                                <TableHead className="text-right">{t('actions')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {monthlyEntries.length > 0 ? (
                                 monthlyEntries.map(entry => (
                                 <TableRow key={entry.id}>
-                                    <TableCell>{new Date(entry.date).toLocaleDateString(t('language') === 'hi' ? 'hi-IN' : 'en-US')}</TableCell>
-                                    <TableCell className="text-right">{entry.quantity.toFixed(2)} L</TableCell>
-                                    <TableCell className="text-right">₹{entry.rate.toFixed(2)}</TableCell>
+                                    <TableCell>{format(new Date(entry.date), 'dd/MM/yyyy')}</TableCell>
+                                    {customer.milkTypes.includes('cow') && <TableCell className="text-right">{entry.cowQuantity.toFixed(2)}</TableCell>}
+                                    {customer.milkTypes.includes('buffalo') && <TableCell className="text-right">{entry.buffaloQuantity.toFixed(2)}</TableCell>}
                                     <TableCell className="text-right font-medium">₹{entry.total.toFixed(2)}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Link href={`/daily-entry?date=${entry.date}`}>
+                                            <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
+                                        </Link>
+                                    </TableCell>
                                 </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="text-center h-24">{t('noEntries')}</TableCell>
+                                    <TableCell colSpan={5} className="text-center h-24">{t('noEntries')}</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
                         <TableFooter>
                             <TableRow className="bg-secondary/50">
-                                <TableCell colSpan={3} className="text-right font-bold text-lg">{t('totalAmount')}</TableCell>
-                                <TableCell className="text-right font-bold text-lg">₹{totalAmount.toFixed(2)}</TableCell>
+                                <TableCell colSpan={customer.milkTypes.length + 1} className="text-right font-bold text-lg">{t('totalAmount')}</TableCell>
+                                <TableCell className="text-right font-bold text-lg">₹{totals.totalAmount.toFixed(2)}</TableCell>
+                                <TableCell></TableCell>
                             </TableRow>
                         </TableFooter>
                     </Table>
