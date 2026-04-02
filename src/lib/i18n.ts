@@ -1,3 +1,4 @@
+
 export const translations = {
   en: {
     appName: "Milk Diary",
@@ -70,6 +71,7 @@ export const translations = {
     importSuccess: "Data imported successfully.",
     importError: "Failed to import data. The file might be corrupted or in the wrong format.",
     exportSuccess: "Data exported successfully.",
+    dateEntries: "Date Entries",
   },
   hi: {
     appName: "दूध डायरी",
@@ -142,7 +144,10 @@ export const translations = {
     importSuccess: "डेटा सफलतापूर्वक आयात किया गया।",
     importError: "डेटा आयात करने में विफल। फ़ाइल दूषित या गलत प्रारूप में हो सकती है।",
     exportSuccess: "डेटा सफलतापूर्वक निर्यात किया गया।",
+    dateEntries: "दिनांक प्रविष्टियाँ",
   },
 };
 
 export type Language = keyof typeof translations;
+
+    
