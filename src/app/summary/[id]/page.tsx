@@ -32,9 +32,9 @@ export default function SummaryPage() {
         const sortedEntries = filteredEntries.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
         const totals = sortedEntries.reduce((acc, entry) => {
-            acc.cowQuantity += entry.cowQuantity;
-            acc.buffaloQuantity += entry.buffaloQuantity;
-            acc.totalAmount += entry.total;
+            acc.cowQuantity += entry.cowQuantity || 0;
+            acc.buffaloQuantity += entry.buffaloQuantity || 0;
+            acc.totalAmount += entry.total || 0;
             return acc;
         }, { cowQuantity: 0, buffaloQuantity: 0, totalAmount: 0 });
 
@@ -108,13 +108,13 @@ export default function SummaryPage() {
             <Card>
                 <CardHeader>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                        {customer.milkTypes.includes('cow') && (
+                        {(customer.milkTypes || []).includes('cow') && (
                             <div>
                                 <p className="text-sm text-muted-foreground">{t('totalCowMilk')}</p>
                                 <p className="text-3xl font-bold">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
                         )}
-                        {customer.milkTypes.includes('buffalo') && (
+                        {(customer.milkTypes || []).includes('buffalo') && (
                         <div>
                             <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}</p>
                             <p className="text-3xl font-bold">{totals.buffaloQuantity.toFixed(2)} L</p>
@@ -131,8 +131,8 @@ export default function SummaryPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t('date')}</TableHead>
-                                {customer.milkTypes.includes('cow') && <TableHead className="text-right">{t('cowMilk')} (L)</TableHead>}
-                                {customer.milkTypes.includes('buffalo') && <TableHead className="text-right">{t('buffaloMilk')} (L)</TableHead>}
+                                {(customer.milkTypes || []).includes('cow') && <TableHead className="text-right">{t('cowMilk')} (L)</TableHead>}
+                                {(customer.milkTypes || []).includes('buffalo') && <TableHead className="text-right">{t('buffaloMilk')} (L)</TableHead>}
                                 <TableHead className="text-right">{t('amount')}</TableHead>
                                 <TableHead className="text-right">{t('actions')}</TableHead>
                             </TableRow>
@@ -142,9 +142,9 @@ export default function SummaryPage() {
                                 monthlyEntries.map(entry => (
                                 <TableRow key={entry.id}>
                                     <TableCell>{format(new Date(entry.date), 'dd/MM/yyyy')}</TableCell>
-                                    {customer.milkTypes.includes('cow') && <TableCell className="text-right">{entry.cowQuantity.toFixed(2)}</TableCell>}
-                                    {customer.milkTypes.includes('buffalo') && <TableCell className="text-right">{entry.buffaloQuantity.toFixed(2)}</TableCell>}
-                                    <TableCell className="text-right font-medium">₹{entry.total.toFixed(2)}</TableCell>
+                                    {(customer.milkTypes || []).includes('cow') && <TableCell className="text-right">{(entry.cowQuantity || 0).toFixed(2)}</TableCell>}
+                                    {(customer.milkTypes || []).includes('buffalo') && <TableCell className="text-right">{(entry.buffaloQuantity || 0).toFixed(2)}</TableCell>}
+                                    <TableCell className="text-right font-medium">₹{(entry.total || 0).toFixed(2)}</TableCell>
                                     <TableCell className="text-right">
                                         <Link href={`/daily-entry?date=${entry.date}`}>
                                             <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
@@ -160,7 +160,7 @@ export default function SummaryPage() {
                         </TableBody>
                         <TableFooter>
                             <TableRow className="bg-secondary/50">
-                                <TableCell colSpan={customer.milkTypes.length + 1} className="text-right font-bold text-lg">{t('totalAmount')}</TableCell>
+                                <TableCell colSpan={(customer.milkTypes || []).length + 1} className="text-right font-bold text-lg">{t('totalAmount')}</TableCell>
                                 <TableCell className="text-right font-bold text-lg">₹{totals.totalAmount.toFixed(2)}</TableCell>
                                 <TableCell></TableCell>
                             </TableRow>
