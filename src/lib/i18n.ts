@@ -77,6 +77,9 @@ export const translations = {
     exportOptions: "Export Options",
     downloadPDF: "Download PDF",
     sharePDF: "Share PDF",
+    milkBill: "MILK BILL",
+    calculation: "Calculation",
+    grandTotal: "Grand Total",
   },
   hi: {
     appName: "दूध डायरी",
@@ -155,6 +158,9 @@ export const translations = {
     exportOptions: "निर्यात विकल्प",
     downloadPDF: "पीडीएफ डाउनलोड करें",
     sharePDF: "पीडीएफ साझा करें",
+    milkBill: "दूध बिल",
+    calculation: "गणना",
+    grandTotal: "महा योग",
   },
 };
 
@@ -162,3 +168,6 @@ export type Language = keyof typeof translations;
 
     
 
+
+
+    
