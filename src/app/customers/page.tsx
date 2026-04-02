@@ -70,7 +70,7 @@ export default function CustomersPage() {
                 <div>
                   <p className="font-semibold text-lg">{customer.name}</p>
                   <p className="text-sm text-muted-foreground capitalize">
-                    {customer.milkTypes.map(t).join(', ')}
+                    {(customer.milkTypes || []).map(t).join(', ')}
                   </p>
                 </div>
                 <AlertDialog>
