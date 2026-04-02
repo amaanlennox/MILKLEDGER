@@ -32,11 +32,16 @@ export default function SummaryPage() {
         const sortedEntries = filteredEntries.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
         const totals = sortedEntries.reduce((acc, entry) => {
-            acc.cowQuantity += entry.cowQuantity || 0;
-            acc.buffaloQuantity += entry.buffaloQuantity || 0;
+            const cowQty = entry.cowQuantity || 0;
+            const buffaloQty = entry.buffaloQuantity || 0;
+            
+            acc.cowQuantity += cowQty;
+            acc.buffaloQuantity += buffaloQty;
+            acc.cowTotalAmount += cowQty * (entry.cowRate || 0);
+            acc.buffaloTotalAmount += buffaloQty * (entry.buffaloRate || 0);
             acc.totalAmount += entry.total || 0;
             return acc;
-        }, { cowQuantity: 0, buffaloQuantity: 0, totalAmount: 0 });
+        }, { cowQuantity: 0, buffaloQuantity: 0, totalAmount: 0, cowTotalAmount: 0, buffaloTotalAmount: 0 });
 
         return { monthlyEntries: sortedEntries, totals };
     }, [entries, id, selectedDate]);
@@ -107,21 +112,34 @@ export default function SummaryPage() {
 
             <Card>
                 <CardHeader>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div className="space-y-4">
                         {(customer.milkTypes || []).includes('cow') && (
-                            <div>
-                                <p className="text-sm text-muted-foreground">{t('totalCowMilk')}</p>
-                                <p className="text-3xl font-bold">{totals.cowQuantity.toFixed(2)} L</p>
+                            <div className="rounded-lg bg-secondary p-4 space-y-2">
+                                <div className="flex justify-between items-baseline">
+                                    <p className="text-lg font-semibold">{t('cowMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('totalCowMilk')}: <span className="font-bold text-foreground">{totals.cowQuantity.toFixed(2)} L</span></p>
+                                </div>
+                                <div className="flex justify-between items-baseline">
+                                    <p className="text-muted-foreground">{t('cowPrice')}</p>
+                                    <p className="text-2xl font-bold">₹{totals.cowTotalAmount.toFixed(2)}</p>
+                                </div>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
-                        <div>
-                            <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}</p>
-                            <p className="text-3xl font-bold">{totals.buffaloQuantity.toFixed(2)} L</p>
-                        </div>
+                            <div className="rounded-lg bg-secondary p-4 space-y-2">
+                                <div className="flex justify-between items-baseline">
+                                    <p className="text-lg font-semibold">{t('buffaloMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}: <span className="font-bold text-foreground">{totals.buffaloQuantity.toFixed(2)} L</span></p>
+                                </div>
+                                <div className="flex justify-between items-baseline">
+                                    <p className="text-muted-foreground">{t('buffaloPrice')}</p>
+                                    <p className="text-2xl font-bold">₹{totals.buffaloTotalAmount.toFixed(2)}</p>
+                                </div>
+                            </div>
                         )}
-                        <div>
-                            <p className="text-sm text-muted-foreground">{t('totalAmount')}</p>
+
+                        <div className="flex justify-between items-center rounded-lg bg-primary/10 p-4 mt-4">
+                            <p className="text-xl font-bold">{t('totalAmount')}</p>
                             <p className="text-3xl font-bold">₹{totals.totalAmount.toFixed(2)}</p>
                         </div>
                     </div>

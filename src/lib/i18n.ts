@@ -57,6 +57,8 @@ export const translations = {
     year: "Year",
     noMilk: "No Milk Today",
     viewAndEditEntries: "View & Edit Entries",
+    cowPrice: "Cow Milk Price",
+    buffaloPrice: "Buffalo Milk Price",
   },
   hi: {
     appName: "दूध डायरी",
@@ -116,6 +118,8 @@ export const translations = {
     year: "वर्ष",
     noMilk: "आज दूध नहीं",
     viewAndEditEntries: "प्रविष्टियाँ देखें और संपादित करें",
+    cowPrice: "गाय के दूध का मूल्य",
+    buffaloPrice: "भैंस के दूध का मूल्य",
   },
 };
 
