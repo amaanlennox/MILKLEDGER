@@ -81,7 +81,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
             <CardContent className="p-4 pt-0 space-y-3">
                 {(customer.milkTypes || []).includes('cow') && (
                     <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`cow-qty-${customer.id}`} className="text-base font-medium whitespace-nowrap">{t('cowMilk')}</Label>
+                        <Label htmlFor={`cow-qty-${customer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
                         <div className="flex items-center gap-2">
                             <span className="text-muted-foreground text-sm">₹{customer.cowRate}/L</span>
                             <Input 
@@ -98,7 +98,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                 )}
                 {(customer.milkTypes || []).includes('buffalo') && (
                      <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`buffalo-qty-${customer.id}`} className="text-base font-medium whitespace-nowrap">{t('buffaloMilk')}</Label>
+                        <Label htmlFor={`buffalo-qty-${customer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
                         <div className="flex items-center gap-2">
                              <span className="text-muted-foreground text-sm">₹{customer.buffaloRate}/L</span>
                              <Input 

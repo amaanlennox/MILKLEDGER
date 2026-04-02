@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold">{t('appName')}</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold">{t('appName')}</h1>
         <Link href="/settings">
           <Button variant="outline" size="icon">
             <Settings className="h-6 w-6" />
@@ -22,7 +22,7 @@ export default function Home() {
 
       <div className="grid gap-6">
         <Link href="/daily-entry" className="block">
-          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-8">
+          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-6">
             <CalendarDays className="h-16 w-16 text-primary mx-auto mb-4" />
             <h2 className="text-3xl font-bold">{t('dailyEntry')}</h2>
             <p className="text-muted-foreground mt-2 text-lg">{t('addTodaysMilk')}</p>
@@ -30,7 +30,7 @@ export default function Home() {
         </Link>
 
         <Link href="/summary" className="block">
-          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-8">
+          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-6">
             <BookUser className="h-16 w-16 text-primary mx-auto mb-4" />
             <h2 className="text-3xl font-bold">{t('monthlySummary')}</h2>
             <p className="text-muted-foreground mt-2 text-lg">{t('viewMonthlyReports')}</p>
@@ -38,7 +38,7 @@ export default function Home() {
         </Link>
 
         <Link href="/customers" className="block">
-          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-8">
+          <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center text-center p-6">
             <Users className="h-16 w-16 text-primary mx-auto mb-4" />
             <h2 className="text-3xl font-bold">{t('customerManagement')}</h2>
             <p className="text-muted-foreground mt-2 text-lg">{t('manageYourCustomers')}</p>

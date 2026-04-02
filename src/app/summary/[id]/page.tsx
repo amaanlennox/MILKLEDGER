@@ -81,12 +81,12 @@ export default function SummaryPage() {
             </Link>
             <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-8 gap-4">
                 <div>
-                    <h1 className="text-4xl font-bold">{t('monthlySummary')}</h1>
-                    <p className="text-2xl text-muted-foreground">{customer.name}</p>
+                    <h1 className="text-3xl sm:text-4xl font-bold">{t('monthlySummary')}</h1>
+                    <p className="text-xl sm:text-2xl text-muted-foreground">{customer.name}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                     <Select value={getMonth(selectedDate).toString()} onValueChange={handleMonthSelect}>
-                        <SelectTrigger className="w-[140px] h-12 text-base">
+                        <SelectTrigger className="w-full h-12 text-base">
                             <SelectValue placeholder={t('month')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -94,7 +94,7 @@ export default function SummaryPage() {
                         </SelectContent>
                     </Select>
                     <Select value={getYear(selectedDate).toString()} onValueChange={handleYearSelect}>
-                        <SelectTrigger className="w-[120px] h-12 text-base">
+                        <SelectTrigger className="w-full h-12 text-base">
                             <SelectValue placeholder={t('year')} />
                         </SelectTrigger>
                         <SelectContent>

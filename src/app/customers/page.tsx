@@ -48,7 +48,7 @@ export default function CustomersPage() {
           <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
             <Home className="w-5 h-5"/> {t('backToHome')}
           </Link>
-          <h1 className="text-4xl font-bold">{t('customerManagement')}</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold">{t('customerManagement')}</h1>
         </div>
         <Button onClick={handleAdd} size="lg">
           <Plus className="mr-2 h-6 w-6" />
@@ -66,9 +66,9 @@ export default function CustomersPage() {
         <CardContent>
           <div className="space-y-4">
             {customers.map((customer) => (
-              <div key={customer.id} className="flex items-center justify-between p-6 rounded-lg border">
+              <div key={customer.id} className="flex items-center justify-between p-4 rounded-lg border">
                 <div>
-                  <p className="font-semibold text-xl">{customer.name}</p>
+                  <p className="font-semibold text-lg">{customer.name}</p>
                   <p className="text-base text-muted-foreground capitalize">
                     {(customer.milkTypes || []).map(t).join(', ')}
                   </p>

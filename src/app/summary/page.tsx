@@ -16,7 +16,7 @@ export default function SummaryListPage() {
             <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
                 <Home className="w-5 h-5"/> {t('backToHome')}
             </Link>
-            <h1 className="text-4xl font-bold">{t('monthlySummary')}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold">{t('monthlySummary')}</h1>
         </div>
       </div>
 
