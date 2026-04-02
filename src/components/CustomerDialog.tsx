@@ -113,15 +113,15 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{customer ? t('editCustomer') : t('addCustomer')}</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-3xl">{customer ? t('editCustomer') : t('addCustomer')}</DialogTitle>
+          <DialogDescription className="text-base">
             {t('customerManagement')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
             <FormField
               control={form.control}
               name="name"
@@ -142,7 +142,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 render={() => (
                     <FormItem>
                     <div className="mb-4">
-                        <FormLabel className="text-base">{t('milkType')}</FormLabel>
+                        <FormLabel className="text-lg">{t('milkType')}</FormLabel>
                         <FormDescription>{t('selectMilkTypes')}</FormDescription>
                     </div>
                     {milkTypes.map((item) => (
@@ -170,7 +170,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                                     }}
                                 />
                                 </FormControl>
-                                <FormLabel className="font-normal capitalize">
+                                <FormLabel className="font-normal capitalize text-base">
                                     {t(item.id as 'cow' | 'buffalo')}
                                 </FormLabel>
                             </FormItem>
@@ -184,7 +184,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 />
 
             {(watchedMilkTypes || []).includes('cow') && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="cowRate"
@@ -215,7 +215,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
             )}
 
             {(watchedMilkTypes || []).includes('buffalo') && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="buffaloRate"
@@ -245,16 +245,11 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 </div>
             )}
 
-            <DialogFooter>
-              {customer && (
-                <Button type="button" variant="secondary" onClick={() => { onOpenChange(false); router.push(`/summary/${customer.id}`); }}>
-                  {t('viewAndEditEntries')}
-                </Button>
-              )}
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <DialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4">
+              <Button type="submit" size="lg" className="w-full sm:w-auto">{t('save')}</Button>
+              <Button type="button" variant="outline" size="lg" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
                 {t('cancel')}
               </Button>
-              <Button type="submit">{t('save')}</Button>
             </DialogFooter>
           </form>
         </Form>

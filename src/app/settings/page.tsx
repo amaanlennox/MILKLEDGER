@@ -86,24 +86,24 @@ export default function SettingsPage() {
 
   return (
     <>
-      <div className="container mx-auto p-4 md:p-8 max-w-2xl">
-        <div className="flex justify-between items-center mb-6">
+      <div className="container mx-auto p-6 max-w-2xl">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
-              <Home className="w-4 h-4"/> {t('backToHome')}
+            <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+              <Home className="w-5 h-5"/> {t('backToHome')}
             </Link>
-            <h1 className="text-3xl font-bold">{t('settings')}</h1>
+            <h1 className="text-4xl font-bold">{t('settings')}</h1>
           </div>
         </div>
 
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>{t('language')}</CardTitle>
+              <CardTitle className="text-2xl">{t('language')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <Label className="text-lg">{t('changeLanguage')}</Label>
+                <Label className="text-xl">{t('changeLanguage')}</Label>
                 <LanguageToggle />
               </div>
             </CardContent>
@@ -111,22 +111,22 @@ export default function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>{t('dataManagement')}</CardTitle>
+              <CardTitle className="text-2xl">{t('dataManagement')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div>
-                <h3 className="font-semibold">{t('exportData')}</h3>
-                <p className="text-sm text-muted-foreground">{t('backupDescription')}</p>
-                <Button onClick={handleExport} className="mt-2">
-                  <Download className="mr-2 h-4 w-4" />
+                <h3 className="font-semibold text-lg">{t('exportData')}</h3>
+                <p className="text-base text-muted-foreground">{t('backupDescription')}</p>
+                <Button onClick={handleExport} className="mt-3" size="lg">
+                  <Download className="mr-2 h-5 w-5" />
                   {t('exportData')}
                 </Button>
               </div>
               <div>
-                <h3 className="font-semibold">{t('importData')}</h3>
-                <p className="text-sm text-muted-foreground">{t('restoreDescription')}</p>
-                <Button onClick={handleImportClick} variant="outline" className="mt-2">
-                  <Upload className="mr-2 h-4 w-4" />
+                <h3 className="font-semibold text-lg">{t('importData')}</h3>
+                <p className="text-base text-muted-foreground">{t('restoreDescription')}</p>
+                <Button onClick={handleImportClick} variant="outline" className="mt-3" size="lg">
+                  <Upload className="mr-2 h-5 w-5" />
                   {t('importData')}
                 </Button>
                 <input 

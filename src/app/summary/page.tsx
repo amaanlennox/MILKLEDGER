@@ -10,23 +10,23 @@ export default function SummaryListPage() {
   const { customers, t } = useAppContext();
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto p-6">
+      <div className="flex justify-between items-center mb-8">
         <div>
-            <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
-                <Home className="w-4 h-4"/> {t('backToHome')}
+            <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+                <Home className="w-5 h-5"/> {t('backToHome')}
             </Link>
-            <h1 className="text-3xl font-bold">{t('monthlySummary')}</h1>
+            <h1 className="text-4xl font-bold">{t('monthlySummary')}</h1>
         </div>
       </div>
 
       {customers.length === 0 ? (
-        <Card className="text-center py-12">
+        <Card className="text-center py-16">
           <CardHeader>
-            <div className="mx-auto bg-secondary rounded-full p-4 w-fit">
-              <User className="h-12 w-12 text-muted-foreground"/>
+            <div className="mx-auto bg-secondary rounded-full p-6 w-fit">
+              <User className="h-16 w-16 text-muted-foreground"/>
             </div>
-            <CardTitle className="mt-4">{t('noCustomers')}</CardTitle>
+            <CardTitle className="mt-4 text-3xl">{t('noCustomers')}</CardTitle>
           </CardHeader>
           <CardContent>
             <Link href="/customers">
@@ -37,20 +37,20 @@ export default function SummaryListPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6">
           {customers.map((customer) => (
             <Link key={customer.id} href={`/summary/${customer.id}`} className="block">
                 <Card className="hover:bg-muted/50 transition-colors h-full">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-3">
-                        <div className="bg-primary/10 p-3 rounded-full">
-                            <User className="h-6 w-6 text-primary" />
+                        <CardTitle className="flex items-center gap-4 text-2xl">
+                        <div className="bg-primary/20 p-4 rounded-full">
+                            <User className="h-8 w-8 text-primary" />
                         </div>
                         {customer.name}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <Button className="w-full" variant="outline">{t('viewSummary')}</Button>
+                        <Button className="w-full" size="lg">{t('viewSummary')}</Button>
                     </CardContent>
                 </Card>
             </Link>

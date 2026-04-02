@@ -42,34 +42,34 @@ export default function CustomersPage() {
   };
   
   return (
-    <div className="container mx-auto p-4 md:p-8">
-      <div className="flex justify-between items-center mb-6">
+    <div className="container mx-auto p-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
-            <Home className="w-4 h-4"/> {t('backToHome')}
+          <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+            <Home className="w-5 h-5"/> {t('backToHome')}
           </Link>
-          <h1 className="text-3xl font-bold">{t('customerManagement')}</h1>
+          <h1 className="text-4xl font-bold">{t('customerManagement')}</h1>
         </div>
         <Button onClick={handleAdd} size="lg">
-          <Plus className="mr-2 h-5 w-5" />
+          <Plus className="mr-2 h-6 w-6" />
           {t('addCustomer')}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('customers')}</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl">{t('customers')}</CardTitle>
+          <CardDescription className="text-base">
             {t('manageYourCustomers')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {customers.map((customer) => (
-              <div key={customer.id} className="flex items-center justify-between p-4 rounded-lg border">
+              <div key={customer.id} className="flex items-center justify-between p-6 rounded-lg border">
                 <div>
-                  <p className="font-semibold text-lg">{customer.name}</p>
-                  <p className="text-sm text-muted-foreground capitalize">
+                  <p className="font-semibold text-xl">{customer.name}</p>
+                  <p className="text-base text-muted-foreground capitalize">
                     {(customer.milkTypes || []).map(t).join(', ')}
                   </p>
                 </div>
@@ -77,17 +77,17 @@ export default function CustomersPage() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
-                        <MoreVertical className="h-5 w-5" />
+                        <MoreVertical className="h-6 w-6" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEdit(customer)}>
-                        <Edit className="mr-2 h-4 w-4" />
+                      <DropdownMenuItem onClick={() => handleEdit(customer)} className="text-base p-3">
+                        <Edit className="mr-3 h-5 w-5" />
                         <span>{t('editCustomer')}</span>
                       </DropdownMenuItem>
                       <AlertDialogTrigger asChild>
-                        <DropdownMenuItem className="text-destructive focus:text-destructive">
-                          <Trash2 className="mr-2 h-4 w-4" />
+                        <DropdownMenuItem className="text-destructive focus:text-destructive text-base p-3">
+                          <Trash2 className="mr-3 h-5 w-5" />
                           <span>{t('deleteCustomer')}</span>
                         </DropdownMenuItem>
                       </AlertDialogTrigger>
@@ -108,7 +108,7 @@ export default function CustomersPage() {
                 </AlertDialog>
               </div>
             ))}
-             {customers.length === 0 && <p className="text-muted-foreground text-center p-8">{t('noCustomers')}</p>}
+             {customers.length === 0 && <p className="text-muted-foreground text-center p-10 text-lg">{t('noCustomers')}</p>}
           </div>
         </CardContent>
       </Card>
