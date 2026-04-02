@@ -1,9 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { Customer, MilkEntry, MilkType } from '@/lib/types';
+import { Customer, MilkEntry } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
-import { format } from 'date-fns';
+import * as db from '@/lib/db';
 
 interface AppContextType {
   customers: Customer[];
@@ -23,45 +23,33 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const getFromStorage = <T,>(key: string, defaultValue: T): T => {
-  if (typeof window === 'undefined') {
-    return defaultValue;
-  }
-  try {
-    const item = window.localStorage.getItem(key);
-    return item ? JSON.parse(item) : defaultValue;
-  } catch (error) {
-    console.error(`Error reading from localStorage key “${key}”:`, error);
-    return defaultValue;
-  }
-};
-
-const setToStorage = <T,>(key: string, value: T) => {
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
-      console.error(`Error writing to localStorage key “${key}”:`, error);
-    }
-  }
-};
-
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [entries, setEntries] = useState<MilkEntry[]>([]);
   const [language, setLanguageState] = useState<Language>('en');
-  const [isMounted, setIsMounted] = useState(false);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
-    setCustomers(getFromStorage('customers', []));
-    setEntries(getFromStorage('entries', []));
-    setLanguageState(getFromStorage('language', 'en'));
-    setIsMounted(true);
+    async function loadData() {
+      if (typeof window !== 'undefined') {
+        const [storedCustomers, storedEntries, storedLanguage] = await Promise.all([
+          db.get<Customer[]>('customers'),
+          db.get<MilkEntry[]>('entries'),
+          db.get<Language>('language'),
+        ]);
+
+        setCustomers(storedCustomers || []);
+        setEntries(storedEntries || []);
+        setLanguageState(storedLanguage || 'en');
+        setIsDataLoaded(true);
+      }
+    }
+    loadData();
   }, []);
 
-  useEffect(() => { if (isMounted) setToStorage('customers', customers); }, [customers, isMounted]);
-  useEffect(() => { if (isMounted) setToStorage('entries', entries); }, [entries, isMounted]);
-  useEffect(() => { if (isMounted) setToStorage('language', language); }, [language, isMounted]);
+  useEffect(() => { if (isDataLoaded) db.set('customers', customers); }, [customers, isDataLoaded]);
+  useEffect(() => { if (isDataLoaded) db.set('entries', entries); }, [entries, isDataLoaded]);
+  useEffect(() => { if (isDataLoaded) db.set('language', language); }, [language, isDataLoaded]);
 
   const addCustomer = useCallback((customer: Omit<Customer, 'id'>) => {
     const newCustomer = { ...customer, id: crypto.randomUUID() };
@@ -131,11 +119,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const restoreBackup = (backupData: any): boolean => {
     try {
       if (backupData && Array.isArray(backupData.customers) && Array.isArray(backupData.entries)) {
-        setCustomers(backupData.customers);
-        setEntries(backupData.entries);
-        if (backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) {
-          setLanguageState(backupData.language);
-        }
+        const newCustomers = backupData.customers;
+        const newEntries = backupData.entries;
+        const newLanguage = (backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) ? backupData.language : 'en';
+
+        // Set state
+        setCustomers(newCustomers);
+        setEntries(newEntries);
+        setLanguageState(newLanguage);
+        
+        // Persist to IndexedDB
+        db.set('customers', newCustomers);
+        db.set('entries', newEntries);
+        db.set('language', newLanguage);
+
         return true;
       }
       return false;
@@ -146,7 +143,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
 
-  if (!isMounted) {
+  if (!isDataLoaded) {
     return null; // or a loading spinner
   }
 
