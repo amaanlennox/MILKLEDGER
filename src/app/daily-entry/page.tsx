@@ -29,13 +29,13 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
     useEffect(() => {
         const entry = getEntry(customer.id, dateString);
         if (entry) {
-            setCowQuantity(entry.cowQuantity);
-            setBuffaloQuantity(entry.buffaloQuantity);
+            setCowQuantity(entry.cowQuantity ?? 0);
+            setBuffaloQuantity(entry.buffaloQuantity ?? 0);
         } else {
             setCowQuantity(customer.defaultCowQuantity ?? 0);
             setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
         }
-    }, [date, customer, getEntry, dateString]);
+    }, [dateString, customer.id, customer.defaultCowQuantity, customer.defaultBuffaloQuantity, getEntry]);
 
     const handleSave = () => {
         addOrUpdateEntry({
@@ -83,6 +83,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                                 onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
                                 className="h-12 text-lg"
                                 placeholder='Litre'
+                                disabled={isZero}
                             />
                             <span className="text-muted-foreground">x ₹{customer.cowRate}/L</span>
                         </div>
@@ -98,6 +99,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                                 onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
                                 className="h-12 text-lg"
                                 placeholder='Litre'
+                                disabled={isZero}
                             />
                             <span className="text-muted-foreground">x ₹{customer.buffaloRate}/L</span>
                         </div>

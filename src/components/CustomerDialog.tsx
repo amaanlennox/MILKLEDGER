@@ -72,11 +72,11 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
       if (customer) {
         form.reset({
           name: customer.name,
-          milkTypes: customer.milkTypes || ['cow'],
-          cowRate: customer.cowRate || 0,
-          buffaloRate: customer.buffaloRate || 0,
-          defaultCowQuantity: customer.defaultCowQuantity || 1,
-          defaultBuffaloQuantity: customer.defaultBuffaloQuantity || 1,
+          milkTypes: customer.milkTypes ?? ['cow'],
+          cowRate: customer.cowRate ?? 0,
+          buffaloRate: customer.buffaloRate ?? 0,
+          defaultCowQuantity: customer.defaultCowQuantity ?? 1,
+          defaultBuffaloQuantity: customer.defaultBuffaloQuantity ?? 1,
         });
       } else {
         form.reset({
