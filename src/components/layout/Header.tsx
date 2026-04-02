@@ -8,9 +8,9 @@ export function Header() {
   const { t } = useAppContext();
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
+      <div className="container flex h-14 items-center">
         <div className="mr-4 flex">
-          <Link href="/" className="flex items-center space-x-3">
+          <Link href="/" className="flex items-center space-x-2">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary">
                 <path d="M5.5 9.5h13" />
                 <path d="M17.5 9.5v10a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-10" />

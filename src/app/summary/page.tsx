@@ -4,7 +4,7 @@ import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { User, Home, BookUser } from "lucide-react";
+import { User, Home } from "lucide-react";
 
 export default function SummaryListPage() {
   const { customers, t } = useAppContext();
@@ -37,20 +37,20 @@ export default function SummaryListPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6">
+        <div className="grid gap-4">
           {customers.map((customer) => (
             <Link key={customer.id} href={`/summary/${customer.id}`} className="block">
                 <Card className="hover:bg-muted/50 transition-colors h-full">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-4 text-2xl">
-                        <div className="bg-primary/20 p-4 rounded-full">
-                            <User className="h-8 w-8 text-primary" />
+                    <CardHeader className="p-4">
+                        <CardTitle className="flex items-center gap-3 text-xl">
+                        <div className="bg-primary/20 p-3 rounded-full">
+                            <User className="h-6 w-6 text-primary" />
                         </div>
                         {customer.name}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <Button className="w-full" size="lg">{t('viewSummary')}</Button>
+                    <CardContent className="p-4 pt-0">
+                        <Button className="w-full">{t('viewSummary')}</Button>
                     </CardContent>
                 </Card>
             </Link>
