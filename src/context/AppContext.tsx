@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { Customer, MilkEntry, MilkType } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 
 interface AppContextType {
   customers: Customer[];
@@ -17,6 +17,8 @@ interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: keyof typeof translations.en) => string;
+  exportBackup: () => void;
+  restoreBackup: (backupData: any) => boolean;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -107,13 +109,49 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const t = useCallback((key: keyof typeof translations.en) => {
     return translations[language]?.[key] || translations.en[key];
   }, [language]);
+  
+  const exportBackup = () => {
+    const backupData = {
+      customers,
+      entries,
+      language,
+    };
+    const jsonString = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `milk-diary-backup-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const restoreBackup = (backupData: any): boolean => {
+    try {
+      if (backupData && Array.isArray(backupData.customers) && Array.isArray(backupData.entries)) {
+        setCustomers(backupData.customers);
+        setEntries(backupData.entries);
+        if (backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) {
+          setLanguageState(backupData.language);
+        }
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Error restoring backup:", error);
+      return false;
+    }
+  };
+
 
   if (!isMounted) {
     return null; // or a loading spinner
   }
 
   return (
-    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, language, setLanguage, t }}>
+    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, language, setLanguage, t, exportBackup, restoreBackup }}>
       {children}
     </AppContext.Provider>
   );
