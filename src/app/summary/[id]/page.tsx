@@ -89,14 +89,25 @@ export default function SummaryPage() {
     const generatePdf = () => {
         if (!customer) return null;
     
-        const doc = new jsPDF();
-    
-        doc.setFontSize(20);
-        doc.text(t('appName'), 14, 22);
-        doc.setFontSize(12);
-        doc.text(`${t('customerName')}: ${customer.name}`, 14, 30);
-        doc.text(`${t('month')}: ${format(selectedDate, 'LLLL yyyy')}`, 14, 36);
-    
+        const doc = new jsPDF({ unit: 'mm', format: [80, 297] }); // Receipt-style width
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const margin = 5;
+        let cursorY = 10;
+
+        // Header
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text(t('appName'), pageWidth / 2, cursorY, { align: 'center' });
+        cursorY += 8;
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`${t('customerName')}: ${customer.name}`, margin, cursorY);
+        cursorY += 5;
+        doc.text(`${t('month')}: ${format(selectedDate, 'LLLL yyyy')}`, margin, cursorY);
+        cursorY += 7;
+
+        // Table
         const daysInMonth = getDaysInMonth(selectedDate);
         const year = getYear(selectedDate);
         const month = getMonth(selectedDate);
@@ -105,38 +116,79 @@ export default function SummaryPage() {
             const day = i + 1;
             const currentDate = new Date(year, month, day);
             const dateString = format(currentDate, 'yyyy-MM-dd');
-            
             const entry = monthlyEntries.find(e => e.date === dateString);
             
             const quantity = (entry?.cowQuantity || 0) + (entry?.buffaloQuantity || 0);
             const amount = entry?.total || 0;
-    
+            const rate = quantity > 0 ? (amount / quantity) : 0;
+
             return [
-                format(currentDate, 'dd/MM/yyyy'),
-                quantity > 0 ? quantity.toFixed(2) : '0',
-                amount > 0 ? amount.toFixed(2) : '0'
+                format(currentDate, 'dd/MM/yy'),
+                quantity > 0 ? quantity.toFixed(2) : '-',
+                rate > 0 ? rate.toFixed(2) : '-',
+                amount > 0 ? amount.toFixed(2) : '-'
             ];
         });
     
         autoTable(doc, {
-            head: [[t('date'), `${t('quantityInLitre')}`, `${t('amount')} (₹)`]],
+            head: [[t('date'), `${t('quantityInLitre').substring(0,3)}.`, `${t('rate')}`, `${t('amount')}`]],
             body: tableBody,
-            startY: 45,
-            headStyles: { fillColor: [45, 90, 70] },
+            startY: cursorY,
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: 1.5 },
+            headStyles: { fillColor: '#f1f1f1', textColor: '#000', fontStyle: 'bold' },
+            columnStyles: {
+                1: { halign: 'right' },
+                2: { halign: 'right' },
+                3: { halign: 'right' },
+            },
+            margin: { left: margin, right: margin }
         });
     
-        const finalY = (doc as any).lastAutoTable.finalY || 10;
-        const totalMilk = totals.cowQuantity + totals.buffaloQuantity;
-        doc.setFontSize(12);
-        doc.text(`${t('totalMilk')}: ${totalMilk.toFixed(2)} L`, 14, finalY + 10);
-        doc.text(`${t('cowPrice')}: ₹${totals.cowTotalAmount.toFixed(2)}`, 14, finalY + 16);
-        doc.text(`${t('buffaloPrice')}: ₹${totals.buffaloTotalAmount.toFixed(2)}`, 14, finalY + 22);
+        cursorY = (doc as any).lastAutoTable.finalY + 8;
+        
+        // Summary & Calculation
+        const avgCowRate = totals.cowQuantity > 0 ? totals.cowTotalAmount / totals.cowQuantity : (customer.cowRate || 0);
+        const avgBuffaloRate = totals.buffaloQuantity > 0 ? totals.buffaloTotalAmount / totals.buffaloQuantity : (customer.buffaloRate || 0);
 
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        
+        if ((customer.milkTypes || []).includes('cow') && totals.cowTotalAmount > 0) {
+            doc.text(`${t('cowPrice')}:`, margin, cursorY);
+            doc.text(`₹${totals.cowTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 4;
+            doc.setFontSize(8);
+            doc.setTextColor(128);
+            doc.text(`(${t('totalCowMilk')}: ${totals.cowQuantity.toFixed(2)} L @ ₹${avgCowRate.toFixed(2)}/L)`, margin + 2, cursorY);
+            cursorY += 6;
+            doc.setFontSize(9);
+            doc.setTextColor(0);
+        }
+
+        if ((customer.milkTypes || []).includes('buffalo') && totals.buffaloTotalAmount > 0) {
+            doc.text(`${t('buffaloPrice')}:`, margin, cursorY);
+            doc.text(`₹${totals.buffaloTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 4;
+            doc.setFontSize(8);
+            doc.setTextColor(128);
+            doc.text(`(${t('totalBuffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)} L @ ₹${avgBuffaloRate.toFixed(2)}/L)`, margin + 2, cursorY);
+            cursorY += 8;
+            doc.setFontSize(9);
+            doc.setTextColor(0);
+        }
+
+        doc.setDrawColor(0);
+        doc.line(margin, cursorY, pageWidth - margin, cursorY); // Separator line
+        cursorY += 6;
+        
         doc.setFont('helvetica', 'bold');
-        doc.text(`${t('totalAmount')}: ₹${totals.totalAmount.toFixed(2)}`, 14, finalY + 30);
-    
+        doc.setFontSize(12);
+        doc.text(`${t('totalAmount')}`, margin, cursorY);
+        doc.text(`₹${totals.totalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+
         const blob = doc.output('blob');
-        const filename = `${customer.name}_${format(selectedDate, 'LLLL_yyyy')}.pdf`;
+        const filename = `${customer.name}_${format(selectedDate, 'LLLL_yyyy')}_bill.pdf`;
         return { blob, filename };
     };
 
@@ -327,4 +379,5 @@ export default function SummaryPage() {
         </div>
     );
 }
+
 
