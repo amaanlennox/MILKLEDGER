@@ -6,6 +6,8 @@ export interface Customer {
   milkTypes: MilkType[];
   cowRate: number;
   buffaloRate: number;
+  defaultCowQuantity?: number;
+  defaultBuffaloQuantity?: number;
 }
 
 export interface MilkEntry {

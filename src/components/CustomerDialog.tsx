@@ -28,6 +28,7 @@ import type { Customer, MilkType } from "@/lib/types";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "./ui/checkbox";
+import { useRouter } from "next/navigation";
 
 interface CustomerDialogProps {
   open: boolean;
@@ -43,12 +44,15 @@ const milkTypes: { id: MilkType; label: string }[] = [
 export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogProps) {
   const { addCustomer, updateCustomer, t } = useAppContext();
   const { toast } = useToast();
+  const router = useRouter();
 
   const formSchema = z.object({
     name: z.string().min(1, { message: t('customerRequired') }),
     milkTypes: z.array(z.string()).refine(value => value.some(v => v), { message: t('milkTypeRequired') }),
     cowRate: z.coerce.number().min(0),
     buffaloRate: z.coerce.number().min(0),
+    defaultCowQuantity: z.coerce.number().min(0).optional(),
+    defaultBuffaloQuantity: z.coerce.number().min(0).optional(),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -58,6 +62,8 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
       milkTypes: ['cow'],
       cowRate: 0,
       buffaloRate: 0,
+      defaultCowQuantity: 1,
+      defaultBuffaloQuantity: 1,
     },
   });
 
@@ -69,6 +75,8 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
           milkTypes: customer.milkTypes || ['cow'],
           cowRate: customer.cowRate || 0,
           buffaloRate: customer.buffaloRate || 0,
+          defaultCowQuantity: customer.defaultCowQuantity || 1,
+          defaultBuffaloQuantity: customer.defaultBuffaloQuantity || 1,
         });
       } else {
         form.reset({
@@ -76,6 +84,8 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
           milkTypes: ['cow'],
           cowRate: 50,
           buffaloRate: 60,
+          defaultCowQuantity: 1,
+          defaultBuffaloQuantity: 1,
         });
       }
     }
@@ -85,6 +95,8 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
     const customerData = {
       ...values,
       milkTypes: values.milkTypes as MilkType[],
+      defaultCowQuantity: values.defaultCowQuantity,
+      defaultBuffaloQuantity: values.defaultBuffaloQuantity,
     };
 
     if (customer) {
@@ -146,12 +158,12 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                             >
                                 <FormControl>
                                 <Checkbox
-                                    checked={field.value?.includes(item.id)}
+                                    checked={(field.value || []).includes(item.id)}
                                     onCheckedChange={(checked) => {
                                     return checked
                                         ? field.onChange([...(field.value || []), item.id])
                                         : field.onChange(
-                                            field.value?.filter(
+                                            (field.value || []).filter(
                                             (value) => value !== item.id
                                             )
                                         )
@@ -172,6 +184,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 />
 
             {(watchedMilkTypes || []).includes('cow') && (
+                <div className="grid grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="cowRate"
@@ -179,15 +192,30 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                         <FormItem>
                         <FormLabel>{t('cowRatePerLitre')}</FormLabel>
                         <FormControl>
-                            <Input type="number" step="0.01" placeholder="50" {...field} />
+                            <Input type="number" step="0.01" placeholder="50" {...field} value={field.value ?? 0} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
+                 <FormField
+                    control={form.control}
+                    name="defaultCowQuantity"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('defaultCowQuantity')}</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="0.1" placeholder="1" {...field} value={field.value ?? 0}/>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                </div>
             )}
 
             {(watchedMilkTypes || []).includes('buffalo') && (
+                <div className="grid grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="buffaloRate"
@@ -195,15 +223,34 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                         <FormItem>
                         <FormLabel>{t('buffaloRatePerLitre')}</FormLabel>
                         <FormControl>
-                            <Input type="number" step="0.01" placeholder="60" {...field} />
+                            <Input type="number" step="0.01" placeholder="60" {...field} value={field.value ?? 0} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
+                <FormField
+                    control={form.control}
+                    name="defaultBuffaloQuantity"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('defaultBuffaloQuantity')}</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="0.1" placeholder="1" {...field} value={field.value ?? 0} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                </div>
             )}
 
             <DialogFooter>
+              {customer && (
+                <Button type="button" variant="secondary" onClick={() => { onOpenChange(false); router.push(`/summary/${customer.id}`); }}>
+                  {t('viewAndEditEntries')}
+                </Button>
+              )}
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 {t('cancel')}
               </Button>

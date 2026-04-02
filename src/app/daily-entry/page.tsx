@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, CheckCircle, ChevronLeft, Home } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle, Home } from 'lucide-react';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
-import { Customer, MilkEntry } from '@/lib/types';
+import { Customer } from '@/lib/types';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
     const { getEntry, addOrUpdateEntry, t } = useAppContext();
@@ -26,9 +28,14 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
 
     useEffect(() => {
         const entry = getEntry(customer.id, dateString);
-        setCowQuantity(entry?.cowQuantity || 0);
-        setBuffaloQuantity(entry?.buffaloQuantity || 0);
-    }, [date, customer.id, getEntry, dateString]);
+        if (entry) {
+            setCowQuantity(entry.cowQuantity);
+            setBuffaloQuantity(entry.buffaloQuantity);
+        } else {
+            setCowQuantity(customer.defaultCowQuantity ?? 0);
+            setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+        }
+    }, [date, customer, getEntry, dateString]);
 
     const handleSave = () => {
         addOrUpdateEntry({
@@ -40,21 +47,33 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
             buffaloRate: customer.buffaloRate,
         });
         toast({
-            title: t('save'),
+            title: existingEntry ? t('update') : t('save'),
             description: `Entry for ${customer.name} saved.`,
         });
     };
 
     const total = (cowQuantity * customer.cowRate) + (buffaloQuantity * customer.buffaloRate);
+    
+    const isZero = cowQuantity === 0 && buffaloQuantity === 0;
+
+    const handleZeroCheck = (checked: boolean | 'indeterminate') => {
+        if (checked) {
+            setCowQuantity(0);
+            setBuffaloQuantity(0);
+        } else {
+            setCowQuantity(customer.defaultCowQuantity ?? 0);
+            setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+        }
+    }
 
     return (
         <Card>
             <CardHeader className="flex-row items-center justify-between">
                 <CardTitle>{customer.name}</CardTitle>
-                {existingEntry && (cowQuantity > 0 || buffaloQuantity > 0) && <CheckCircle className="h-6 w-6 text-green-500" />}
+                {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
             </CardHeader>
             <CardContent className="space-y-4">
-                {customer.milkTypes.includes('cow') && (
+                {(customer.milkTypes || []).includes('cow') && (
                     <div className="space-y-2">
                         <label className="text-sm font-medium">{t('cowMilk')}</label>
                         <div className="flex items-center gap-2">
@@ -69,7 +88,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                         </div>
                     </div>
                 )}
-                {customer.milkTypes.includes('buffalo') && (
+                {(customer.milkTypes || []).includes('buffalo') && (
                      <div className="space-y-2">
                         <label className="text-sm font-medium">{t('buffaloMilk')}</label>
                         <div className="flex items-center gap-2">
@@ -84,13 +103,19 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                         </div>
                     </div>
                 )}
+                 <div className="flex items-center space-x-2 pt-2">
+                    <Checkbox id={`zero-check-${customer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
+                    <Label htmlFor={`zero-check-${customer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        {t('noMilk')}
+                    </Label>
+                </div>
             </CardContent>
             <CardFooter className="flex-col items-stretch space-y-4">
                  <div className="text-center p-4 bg-secondary rounded-lg">
                     <p className="text-sm text-muted-foreground">{t('amount')}</p>
                     <p className="text-3xl font-bold">₹{total.toFixed(2)}</p>
                 </div>
-                <Button onClick={handleSave} className="h-12 text-lg">{t('save')}</Button>
+                <Button onClick={handleSave} className="h-12 text-lg">{existingEntry ? t('update') : t('save')}</Button>
             </CardFooter>
         </Card>
     )
@@ -101,6 +126,7 @@ function DailyEntryContent() {
     const searchParams = useSearchParams();
     const dateParam = searchParams.get('date');
     const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
+    const [calendarOpen, setCalendarOpen] = useState(false);
 
     return (
         <div className="container mx-auto p-4 md:p-8">
@@ -111,7 +137,7 @@ function DailyEntryContent() {
                     </Link>
                     <h1 className="text-3xl font-bold">{t('dailyEntry')}</h1>
                 </div>
-                <Popover>
+                <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                         <Button
                             variant={"outline"}
@@ -125,7 +151,10 @@ function DailyEntryContent() {
                         <Calendar
                             mode="single"
                             selected={date}
-                            onSelect={(d) => setDate(d || new Date())}
+                            onSelect={(d) => {
+                                setDate(d || new Date());
+                                setCalendarOpen(false);
+                            }}
                             initialFocus
                         />
                     </PopoverContent>
