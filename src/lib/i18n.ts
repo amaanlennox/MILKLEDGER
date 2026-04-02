@@ -54,6 +54,7 @@ export const translations = {
     backToSummary: "Back to Summaries",
     totalCowMilk: "Total Cow Milk",
     totalBuffaloMilk: "Total Buffalo Milk",
+    totalMilk: "Total Milk",
     month: "Month",
     year: "Year",
     noMilk: "No Milk Today",
@@ -72,6 +73,7 @@ export const translations = {
     importError: "Failed to import data. The file might be corrupted or in the wrong format.",
     exportSuccess: "Data exported successfully.",
     dateEntries: "Date Entries",
+    exportPDF: "Export PDF",
   },
   hi: {
     appName: "दूध डायरी",
@@ -127,6 +129,7 @@ export const translations = {
     backToSummary: "सारांश पर वापस जाएं",
     totalCowMilk: "कुल गाय का दूध",
     totalBuffaloMilk: "कुल भैंस का दूध",
+    totalMilk: "कुल दूध",
     month: "महीना",
     year: "वर्ष",
     noMilk: "आज दूध नहीं",
@@ -145,6 +148,7 @@ export const translations = {
     importError: "डेटा आयात करने में विफल। फ़ाइल दूषित या गलत प्रारूप में हो सकती है।",
     exportSuccess: "डेटा सफलतापूर्वक निर्यात किया गया।",
     dateEntries: "दिनांक प्रविष्टियाँ",
+    exportPDF: "पीडीएफ निर्यात करें",
   },
 };
 

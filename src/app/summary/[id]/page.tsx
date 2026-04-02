@@ -6,11 +6,14 @@ import { useParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronLeft, Edit } from "lucide-react";
+import { ChevronLeft, Edit, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { format, getMonth, getYear, setMonth, setYear } from "date-fns";
+import { format, getMonth, getYear, setMonth, setYear, getDaysInMonth } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
 
 export default function SummaryPage() {
     const params = useParams();
@@ -66,6 +69,63 @@ export default function SummaryPage() {
     const years = useMemo(() => Array.from(new Set(entries.map(e => getYear(new Date(e.date))))).sort((a, b) => b - a), [entries]);
     const months = useMemo(() => Array.from({length: 12}, (_, i) => ({value: i, name: format(new Date(2000, i), 'LLLL')})), []);
 
+    const handleExportPDF = () => {
+        if (!customer) return;
+    
+        const doc = new jsPDF();
+    
+        // 1. Header
+        doc.setFontSize(20);
+        doc.text(t('appName'), 14, 22);
+        doc.setFontSize(12);
+        doc.text(`${t('customerName')}: ${customer.name}`, 14, 30);
+        doc.text(`${t('month')}: ${format(selectedDate, 'LLLL yyyy')}`, 14, 36);
+    
+        // 2. Table Data
+        const daysInMonth = getDaysInMonth(selectedDate);
+        const year = getYear(selectedDate);
+        const month = getMonth(selectedDate);
+    
+        const tableBody = Array.from({ length: daysInMonth }, (_, i) => {
+            const day = i + 1;
+            const currentDate = new Date(year, month, day);
+            const dateString = format(currentDate, 'yyyy-MM-dd');
+            
+            const entry = monthlyEntries.find(e => e.date === dateString);
+            
+            const quantity = (entry?.cowQuantity || 0) + (entry?.buffaloQuantity || 0);
+            const amount = entry?.total || 0;
+    
+            return [
+                format(currentDate, 'dd/MM/yyyy'),
+                quantity > 0 ? quantity.toFixed(2) : '0',
+                amount > 0 ? amount.toFixed(2) : '0'
+            ];
+        });
+    
+        // 3. Create Table
+        autoTable(doc, {
+            head: [['Date', 'Milk Quantity (L)', 'Amount (₹)']],
+            body: tableBody,
+            startY: 45,
+            headStyles: { fillColor: [45, 90, 70] },
+        });
+    
+        // 4. Summary Section
+        const finalY = (doc as any).lastAutoTable.finalY || 10;
+        const totalMilk = totals.cowQuantity + totals.buffaloQuantity;
+        doc.setFontSize(12);
+        doc.text(`${t('totalMilk')}: ${totalMilk.toFixed(2)} L`, 14, finalY + 10);
+        doc.text(`${t('cowPrice')}: ₹${totals.cowTotalAmount.toFixed(2)}`, 14, finalY + 16);
+        doc.text(`${t('buffaloPrice')}: ₹${totals.buffaloTotalAmount.toFixed(2)}`, 14, finalY + 22);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text(`${t('totalAmount')}: ₹${totals.totalAmount.toFixed(2)}`, 14, finalY + 30);
+    
+        // 5. Save PDF
+        doc.save(`${customer.name}_${format(selectedDate, 'LLLL_yyyy')}.pdf`);
+    };
+
     if (!customer) {
         return (
           <div className="container mx-auto p-6 text-center">
@@ -88,7 +148,7 @@ export default function SummaryPage() {
                     <h1 className="text-2xl sm:text-3xl font-bold">{t('monthlySummary')}</h1>
                     <p className="text-lg sm:text-xl text-muted-foreground">{customer.name}</p>
                 </div>
-                <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+                <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
                     <Select value={getMonth(selectedDate).toString()} onValueChange={handleMonthSelect}>
                         <SelectTrigger className="h-11 text-base">
                             <SelectValue placeholder={t('month')} />
@@ -105,6 +165,10 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
+                    <Button onClick={handleExportPDF} variant="outline" className="h-11 text-base col-span-2">
+                        <FileDown className="mr-2 h-4 w-4" />
+                        {t('exportPDF')}
+                    </Button>
                 </div>
             </div>
 
@@ -142,35 +206,37 @@ export default function SummaryPage() {
                 <CardHeader className="p-4">
                     <CardTitle>{t('dateEntries')}</CardTitle>
                 </CardHeader>
-                <CardContent className="p-4 pt-0">
-                    <div className="space-y-2">
+                <CardContent className="p-0 sm:p-4 sm:pt-0">
+                    <div className="space-y-2 overflow-x-auto">
                         {monthlyEntries.length > 0 ? (
-                            monthlyEntries.map(entry => (
-                            <div key={entry.id} className="flex items-center justify-between rounded-md border p-3">
-                                <div className="space-y-1">
-                                    <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
-                                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                                        {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
-                                            <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
-                                        )}
-                                        {(customer.milkTypes || []).includes('buffalo') && (entry.buffaloQuantity ?? 0) > 0 && (
-                                            <span>{t('buffalo')}: {(entry.buffaloQuantity || 0).toFixed(2)} L</span>
-                                        )}
-                                        {(entry.cowQuantity || 0) === 0 && (entry.buffaloQuantity || 0) === 0 && (
-                                            <span>{t('noMilk')}</span>
-                                        )}
+                            <div className="min-w-full">
+                                {monthlyEntries.map(entry => (
+                                <div key={entry.id} className="flex items-center justify-between rounded-md border p-3 my-2">
+                                    <div className="space-y-1">
+                                        <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
+                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                            {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
+                                                <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
+                                            )}
+                                            {(customer.milkTypes || []).includes('buffalo') && (entry.buffaloQuantity ?? 0) > 0 && (
+                                                <span>{t('buffalo')}: {(entry.buffaloQuantity || 0).toFixed(2)} L</span>
+                                            )}
+                                            {(entry.cowQuantity || 0) === 0 && (entry.buffaloQuantity || 0) === 0 && (
+                                                <span>{t('noMilk')}</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="text-right flex items-center gap-1 sm:gap-2">
+                                        <span className="font-bold text-base sm:text-lg">₹{(entry.total || 0).toFixed(2)}</span>
+                                        <Link href={`/daily-entry?date=${entry.date}`}>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                        </Link>
                                     </div>
                                 </div>
-                                <div className="text-right flex items-center gap-1 sm:gap-2">
-                                    <span className="font-bold text-base sm:text-lg">₹{(entry.total || 0).toFixed(2)}</span>
-                                    <Link href={`/daily-entry?date=${entry.date}`}>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                    </Link>
-                                </div>
+                                ))}
                             </div>
-                            ))
                         ) : (
                             <div className="text-center py-8 text-muted-foreground">
                                 <p>{t('noEntries')}</p>
@@ -182,5 +248,3 @@ export default function SummaryPage() {
         </div>
     );
 }
-
-    
