@@ -23,7 +23,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
 
     const [cowQuantity, setCowQuantity] = useState(0);
     const [buffaloQuantity, setBuffaloQuantity] = useState(0);
-
+    
     const existingEntry = getEntry(customer.id, dateString);
 
     useEffect(() => {
@@ -42,9 +42,9 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
             customerId: customer.id,
             date: dateString,
             cowQuantity,
-            cowRate: customer.cowRate,
+            cowRate: customer.cowRate || 0,
             buffaloQuantity,
-            buffaloRate: customer.buffaloRate,
+            buffaloRate: customer.buffaloRate || 0,
         });
         toast({
             title: existingEntry ? t('update') : t('save'),
@@ -61,63 +61,73 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
             setCowQuantity(0);
             setBuffaloQuantity(0);
         } else {
-            setCowQuantity(customer.defaultCowQuantity ?? 0);
-            setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+            const entry = getEntry(customer.id, dateString);
+            if (entry) {
+                setCowQuantity(entry.cowQuantity || customer.defaultCowQuantity || 0);
+                setBuffaloQuantity(entry.buffaloQuantity || customer.defaultBuffaloQuantity || 0);
+            } else {
+                setCowQuantity(customer.defaultCowQuantity ?? 0);
+                setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+            }
         }
     }
 
     return (
         <Card>
-            <CardHeader className="flex-row items-center justify-between">
-                <CardTitle className="text-2xl">{customer.name}</CardTitle>
-                {existingEntry && <CheckCircle className="h-8 w-8 text-green-500" />}
+            <CardHeader className="flex-row items-center justify-between p-4">
+                <CardTitle className="text-xl">{customer.name}</CardTitle>
+                {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="p-4 pt-0 space-y-3">
                 {(customer.milkTypes || []).includes('cow') && (
-                    <div className="space-y-2">
-                        <label className="text-base font-medium">{t('cowMilk')}</label>
+                    <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`cow-qty-${customer.id}`} className="text-base font-medium whitespace-nowrap">{t('cowMilk')}</Label>
                         <div className="flex items-center gap-2">
+                            <span className="text-muted-foreground text-sm">₹{customer.cowRate}/L</span>
                             <Input 
+                                id={`cow-qty-${customer.id}`}
                                 type="number" 
                                 value={cowQuantity} 
                                 onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
-                                className="h-16 text-xl"
-                                placeholder='Litre'
+                                className="h-12 w-24 text-lg text-center"
+                                placeholder='L'
                                 disabled={isZero}
                             />
-                            <span className="text-muted-foreground text-base">x ₹{customer.cowRate}/L</span>
                         </div>
                     </div>
                 )}
                 {(customer.milkTypes || []).includes('buffalo') && (
-                     <div className="space-y-2">
-                        <label className="text-base font-medium">{t('buffaloMilk')}</label>
+                     <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`buffalo-qty-${customer.id}`} className="text-base font-medium whitespace-nowrap">{t('buffaloMilk')}</Label>
                         <div className="flex items-center gap-2">
-                            <Input 
+                             <span className="text-muted-foreground text-sm">₹{customer.buffaloRate}/L</span>
+                             <Input 
+                                id={`buffalo-qty-${customer.id}`}
                                 type="number" 
                                 value={buffaloQuantity} 
                                 onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
-                                className="h-16 text-xl"
-                                placeholder='Litre'
+                                className="h-12 w-24 text-lg text-center"
+                                placeholder='L'
                                 disabled={isZero}
                             />
-                            <span className="text-muted-foreground text-base">x ₹{customer.buffaloRate}/L</span>
                         </div>
                     </div>
                 )}
-                 <div className="flex items-center space-x-3 pt-2">
-                    <Checkbox id={`zero-check-${customer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} className="h-5 w-5"/>
-                    <Label htmlFor={`zero-check-${customer.id}`} className="text-base font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                 <div className="flex items-center space-x-2 pt-2">
+                    <Checkbox id={`zero-check-${customer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
+                    <Label htmlFor={`zero-check-${customer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                         {t('noMilk')}
                     </Label>
                 </div>
             </CardContent>
-            <CardFooter className="flex-col items-stretch space-y-4">
-                 <div className="text-center p-6 bg-secondary rounded-lg">
-                    <p className="text-base text-muted-foreground">{t('amount')}</p>
-                    <p className="text-4xl font-bold">₹{total.toFixed(2)}</p>
+            <CardFooter className="bg-muted/50 p-4 flex items-center justify-between">
+                 <div>
+                    <span className="text-sm text-muted-foreground">{t('amount')}: </span>
+                    <span className="font-bold text-xl">₹{total.toFixed(2)}</span>
                 </div>
-                <Button onClick={handleSave} size="lg" className="h-16 text-xl">{existingEntry ? t('update') : t('save')}</Button>
+                <Button onClick={handleSave} size="default" variant={existingEntry ? 'secondary' : 'default'}>
+                    {existingEntry ? t('update') : t('save')}
+                </Button>
             </CardFooter>
         </Card>
     )
@@ -130,22 +140,29 @@ function DailyEntryContent() {
     const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
     const [calendarOpen, setCalendarOpen] = useState(false);
 
+    const handleDateSelect = (d: Date | undefined) => {
+        if (d) {
+            setDate(d);
+            setCalendarOpen(false);
+        }
+    }
+
     return (
-        <div className="container mx-auto p-6">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-8 gap-4">
+        <div className="container mx-auto p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
                 <div>
-                    <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
-                        <Home className="w-5 h-5"/> {t('backToHome')}
+                    <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 mb-1">
+                        <Home className="w-4 h-4"/> {t('backToHome')}
                     </Link>
-                    <h1 className="text-4xl font-bold">{t('dailyEntry')}</h1>
+                    <h1 className="text-3xl font-bold">{t('dailyEntry')}</h1>
                 </div>
                 <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                         <Button
                             variant={"outline"}
-                            className="w-full sm:w-[320px] justify-start text-left font-normal h-14 text-xl"
+                            className="w-full sm:w-[280px] justify-start text-left font-normal h-12 text-base"
                         >
-                            <CalendarIcon className="mr-3 h-5 w-5" />
+                            <CalendarIcon className="mr-2 h-4 w-4" />
                             {format(date, "PPP")}
                         </Button>
                     </PopoverTrigger>
@@ -153,10 +170,7 @@ function DailyEntryContent() {
                         <Calendar
                             mode="single"
                             selected={date}
-                            onSelect={(d) => {
-                                setDate(d || new Date());
-                                setCalendarOpen(false);
-                            }}
+                            onSelect={handleDateSelect}
                             initialFocus
                         />
                     </PopoverContent>
@@ -164,9 +178,9 @@ function DailyEntryContent() {
             </div>
 
             {customers.length > 0 ? (
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {customers.map(customer => (
-                        <CustomerEntryCard key={customer.id} customer={customer} date={date} />
+                        <CustomerEntryCard key={`${customer.id}-${format(date, 'yyyy-MM-dd')}`} customer={customer} date={date} />
                     ))}
                 </div>
             ) : (
