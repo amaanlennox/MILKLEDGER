@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -65,9 +66,9 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
       if (customer) {
         form.reset({
           name: customer.name,
-          milkTypes: customer.milkTypes,
-          cowRate: customer.cowRate,
-          buffaloRate: customer.buffaloRate,
+          milkTypes: customer.milkTypes || ['cow'],
+          cowRate: customer.cowRate || 0,
+          buffaloRate: customer.buffaloRate || 0,
         });
       } else {
         form.reset({
