@@ -126,14 +126,14 @@ export default function SummaryPage() {
             
             return [
                 format(currentDate, 'dd MMM'),
-                (entry?.cowQuantity && entry.cowQuantity > 0) ? entry.cowQuantity.toFixed(1) : '-',
-                (entry?.buffaloQuantity && entry.buffaloQuantity > 0) ? entry.buffaloQuantity.toFixed(1) : '-',
-                (entry?.total && entry.total > 0) ? `₹${entry.total.toFixed(2)}` : '-'
+                (entry?.cowQuantity && entry.cowQuantity > 0) ? entry.cowQuantity.toFixed(2) : '-',
+                (entry?.buffaloQuantity && entry.buffaloQuantity > 0) ? entry.buffaloQuantity.toFixed(2) : '-',
+                (entry?.total && entry.total > 0) ? `Rs. ${entry.total.toFixed(2)}` : '-'
             ];
         });
     
         autoTable(doc, {
-            head: [[t('date'), `${t('cow')} (L)`, `${t('buffalo')} (L)`, `Amount (₹)`]],
+            head: [[t('date'), `${t('cow')} (L)`, `${t('buffalo')} (L)`, `Amount (Rs.)`]],
             body: tableBody,
             startY: cursorY,
             theme: 'grid',
@@ -178,7 +178,7 @@ export default function SummaryPage() {
         if (totals.cowQuantity > 0) {
             doc.setFontSize(8);
             doc.setTextColor(80);
-            doc.text(`${t('cowMilk')}: ${totals.cowQuantity.toFixed(2)} L × ₹${avgCowRate.toFixed(2)} = ₹${totals.cowTotalAmount.toFixed(2)}`, margin, cursorY);
+            doc.text(`${t('cowMilk')}: ${totals.cowQuantity.toFixed(2)} L × Rs. ${avgCowRate.toFixed(2)} = Rs. ${totals.cowTotalAmount.toFixed(2)}`, margin, cursorY);
             cursorY += 5;
             doc.setTextColor(0);
         }
@@ -186,7 +186,7 @@ export default function SummaryPage() {
         if (totals.buffaloQuantity > 0) {
             doc.setFontSize(8);
             doc.setTextColor(80);
-            doc.text(`${t('buffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)} L × ₹${avgBuffaloRate.toFixed(2)} = ₹${totals.buffaloTotalAmount.toFixed(2)}`, margin, cursorY);
+            doc.text(`${t('buffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)} L × Rs. ${avgBuffaloRate.toFixed(2)} = Rs. ${totals.buffaloTotalAmount.toFixed(2)}`, margin, cursorY);
             cursorY += 5;
             doc.setTextColor(0);
         }
@@ -200,7 +200,7 @@ export default function SummaryPage() {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.text(`${t('grandTotal')}:`, margin, cursorY);
-        doc.text(`₹${totals.totalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+        doc.text(`Rs. ${totals.totalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
     
         const blob = doc.output('blob');
         const filename = `${customer.name}_${format(selectedDate, 'LLLL_yyyy')}_bill.pdf`;
@@ -288,7 +288,7 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <Button onClick={handleExportClick} variant="outline" className="h-11 text-base col-span-2">
+                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2">
                         <FileDown className="mr-2 h-4 w-4" />
                         {t('exportPDF')}
                     </Button>
@@ -304,7 +304,7 @@ export default function SummaryPage() {
                                     <p className="font-semibold">{t('cowPrice')}</p>
                                     <p className="text-sm text-muted-foreground">{t('totalCowMilk')}: {totals.cowQuantity.toFixed(2)} L</p>
                                 </div>
-                                <p className="font-bold text-lg">₹{totals.cowTotalAmount.toFixed(2)}</p>
+                                <p className="font-bold text-lg">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
@@ -313,13 +313,13 @@ export default function SummaryPage() {
                                     <p className="font-semibold">{t('buffaloPrice')}</p>
                                     <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}: {totals.buffaloQuantity.toFixed(2)} L</p>
                                 </div>
-                                <p className="font-bold text-lg">₹{totals.buffaloTotalAmount.toFixed(2)}</p>
+                                <p className="font-bold text-lg">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                             </div>
                         )}
                         <Separator />
                         <div className="flex justify-between items-center text-lg">
                             <p className="font-bold">{t('totalAmount')}</p>
-                            <p className="font-bold text-xl">₹{totals.totalAmount.toFixed(2)}</p>
+                            <p className="font-bold text-xl">Rs. {totals.totalAmount.toFixed(2)}</p>
                         </div>
                     </div>
                 </CardHeader>
@@ -350,7 +350,7 @@ export default function SummaryPage() {
                                         </div>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
-                                        <span className="font-bold text-base sm:text-lg">₹{(entry.total || 0).toFixed(2)}</span>
+                                        <span className="font-bold text-base sm:text-lg">Rs. {(entry.total || 0).toFixed(2)}</span>
                                         <Link href={`/daily-entry?date=${entry.date}`}>
                                             <Button variant="ghost" size="icon" className="h-8 w-8">
                                                 <Edit className="h-4 w-4" />
@@ -394,8 +394,3 @@ export default function SummaryPage() {
         </div>
     );
 }
-
-
-
-
-    
