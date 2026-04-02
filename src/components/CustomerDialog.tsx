@@ -170,7 +170,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 )}
                 />
 
-            {watchedMilkTypes.includes('cow') && (
+            {(watchedMilkTypes || []).includes('cow') && (
                 <FormField
                     control={form.control}
                     name="cowRate"
@@ -186,7 +186,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
                 />
             )}
 
-            {watchedMilkTypes.includes('buffalo') && (
+            {(watchedMilkTypes || []).includes('buffalo') && (
                 <FormField
                     control={form.control}
                     name="buffaloRate"
