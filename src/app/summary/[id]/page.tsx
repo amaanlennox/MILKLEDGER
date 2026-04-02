@@ -6,11 +6,12 @@ import { useParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronLeft, Edit, FileDown } from "lucide-react";
+import { ChevronLeft, Edit, FileDown, Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format, getMonth, getYear, setMonth, setYear, getDaysInMonth } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -23,6 +24,22 @@ export default function SummaryPage() {
     const customer = getCustomerById(id);
     
     const [selectedDate, setSelectedDate] = useState(new Date());
+    const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
+    const [pdfData, setPdfData] = useState<{ blob: Blob, filename: string } | null>(null);
+    const [isShareSupported, setIsShareSupported] = useState(false);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && navigator.share && navigator.canShare) {
+            const dummyFile = new File([""], "dummy.pdf", { type: "application/pdf" });
+            try {
+                if (navigator.canShare({ files: [dummyFile] })) {
+                    setIsShareSupported(true);
+                }
+            } catch (e) {
+                setIsShareSupported(false);
+            }
+        }
+    }, []);
 
     const { monthlyEntries, totals } = useMemo(() => {
         if (!customer) return { monthlyEntries: [], totals: { cowQuantity: 0, buffaloQuantity: 0, totalAmount: 0, cowTotalAmount: 0, buffaloTotalAmount: 0 }};
@@ -69,19 +86,17 @@ export default function SummaryPage() {
     const years = useMemo(() => Array.from(new Set(entries.map(e => getYear(new Date(e.date))))).sort((a, b) => b - a), [entries]);
     const months = useMemo(() => Array.from({length: 12}, (_, i) => ({value: i, name: format(new Date(2000, i), 'LLLL')})), []);
 
-    const handleExportPDF = () => {
-        if (!customer) return;
+    const generatePdf = () => {
+        if (!customer) return null;
     
         const doc = new jsPDF();
     
-        // 1. Header
         doc.setFontSize(20);
         doc.text(t('appName'), 14, 22);
         doc.setFontSize(12);
         doc.text(`${t('customerName')}: ${customer.name}`, 14, 30);
         doc.text(`${t('month')}: ${format(selectedDate, 'LLLL yyyy')}`, 14, 36);
     
-        // 2. Table Data
         const daysInMonth = getDaysInMonth(selectedDate);
         const year = getYear(selectedDate);
         const month = getMonth(selectedDate);
@@ -103,15 +118,13 @@ export default function SummaryPage() {
             ];
         });
     
-        // 3. Create Table
         autoTable(doc, {
-            head: [['Date', 'Milk Quantity (L)', 'Amount (₹)']],
+            head: [[t('date'), `${t('quantityInLitre')}`, `${t('amount')} (₹)`]],
             body: tableBody,
             startY: 45,
             headStyles: { fillColor: [45, 90, 70] },
         });
     
-        // 4. Summary Section
         const finalY = (doc as any).lastAutoTable.finalY || 10;
         const totalMilk = totals.cowQuantity + totals.buffaloQuantity;
         doc.setFontSize(12);
@@ -122,9 +135,52 @@ export default function SummaryPage() {
         doc.setFont('helvetica', 'bold');
         doc.text(`${t('totalAmount')}: ₹${totals.totalAmount.toFixed(2)}`, 14, finalY + 30);
     
-        // 5. Save PDF
-        doc.save(`${customer.name}_${format(selectedDate, 'LLLL_yyyy')}.pdf`);
+        const blob = doc.output('blob');
+        const filename = `${customer.name}_${format(selectedDate, 'LLLL_yyyy')}.pdf`;
+        return { blob, filename };
     };
+
+    const handleExportClick = () => {
+        const data = generatePdf();
+        if (data) {
+            setPdfData(data);
+            setIsActionSheetOpen(true);
+        }
+    };
+    
+    const handleDownload = () => {
+        if (!pdfData) return;
+        const { blob, filename } = pdfData;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setIsActionSheetOpen(false);
+    };
+
+    const handleShare = async () => {
+        if (!pdfData || !isShareSupported) return;
+    
+        const { blob, filename } = pdfData;
+        const file = new File([blob], filename, { type: "application/pdf" });
+    
+        try {
+            await navigator.share({
+                files: [file],
+                title: customer ? `${customer.name} - ${format(selectedDate, 'LLLL yyyy')}` : t('monthlySummary'),
+                text: t('monthlySummary'),
+            });
+        } catch (error) {
+            console.error("Share failed:", error);
+        } finally {
+            setIsActionSheetOpen(false);
+        }
+    };
+
 
     if (!customer) {
         return (
@@ -165,7 +221,7 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <Button onClick={handleExportPDF} variant="outline" className="h-11 text-base col-span-2">
+                    <Button onClick={handleExportClick} variant="outline" className="h-11 text-base col-span-2">
                         <FileDown className="mr-2 h-4 w-4" />
                         {t('exportPDF')}
                     </Button>
@@ -245,6 +301,30 @@ export default function SummaryPage() {
                     </div>
                 </CardContent>
             </Card>
+
+            <Sheet open={isActionSheetOpen} onOpenChange={setIsActionSheetOpen}>
+                <SheetContent side="bottom" className="rounded-t-lg">
+                    <SheetHeader>
+                        <SheetTitle className="text-center text-xl">{t('exportOptions')}</SheetTitle>
+                    </SheetHeader>
+                    <div className="grid gap-3 py-4">
+                        <Button onClick={handleDownload} size="lg" className="w-full">
+                            <Download className="mr-3 h-5 w-5" />
+                            {t('downloadPDF')}
+                        </Button>
+                        {isShareSupported && (
+                            <Button onClick={handleShare} size="lg" className="w-full">
+                                <Share2 className="mr-3 h-5 w-5" />
+                                {t('sharePDF')}
+                            </Button>
+                        )}
+                        <Button variant="outline" size="lg" onClick={() => setIsActionSheetOpen(false)} className="w-full">
+                            {t('cancel')}
+                        </Button>
+                    </div>
+                </SheetContent>
+            </Sheet>
         </div>
     );
 }
+
