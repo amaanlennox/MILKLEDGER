@@ -113,7 +113,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: CustomerDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-3xl">{customer ? t('editCustomer') : t('addCustomer')}</DialogTitle>
           <DialogDescription className="text-base">
