@@ -287,7 +287,7 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2 bg-primary">
+                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2 bg-primary hover:bg-primary/90">
                         <FileDown className="mr-2 h-4 w-4" />
                         {t('exportPDF')}
                     </Button>
@@ -301,18 +301,18 @@ export default function SummaryPage() {
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalCowMilk')}</p>
-                                    <p className="text-sm text-muted-foreground">{t('cowPrice')}: Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                    <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
                                 </div>
-                                <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
+                                <p className="text-sm text-muted-foreground">{t('cowPrice')}: Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalBuffaloMilk')}</p>
-                                    <p className="text-sm text-muted-foreground">{t('buffaloPrice')}: Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                    <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
                                 </div>
-                                <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
+                                <p className="text-sm text-muted-foreground">{t('buffaloPrice')}: Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                             </div>
                         )}
                         <Separator />
@@ -336,7 +336,10 @@ export default function SummaryPage() {
                                 <div key={entry.id} className="flex items-center justify-between rounded-md border p-3 my-2">
                                     <div className="space-y-1">
                                         <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
-                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                        <span className="font-bold text-base">Rs. {(entry.total || 0).toFixed(2)}</span>
+                                    </div>
+                                    <div className="text-right flex items-center gap-1 sm:gap-2">
+                                        <div className="flex flex-col items-end text-sm text-muted-foreground">
                                             {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
                                                 <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
                                             )}
@@ -344,12 +347,9 @@ export default function SummaryPage() {
                                                 <span>{t('buffalo')}: {(entry.buffaloQuantity || 0).toFixed(2)} L</span>
                                             )}
                                             {(entry.cowQuantity || 0) === 0 && (entry.buffaloQuantity || 0) === 0 && (
-                                                <span>{t('noMilk')}</span>
+                                                <span className="text-xs">{t('noMilk')}</span>
                                             )}
                                         </div>
-                                    </div>
-                                    <div className="text-right flex items-center gap-1 sm:gap-2">
-                                        <span className="font-bold text-base sm:text-lg">Rs. {(entry.total || 0).toFixed(2)}</span>
                                         <Link href={`/daily-entry?date=${entry.date}`}>
                                             <Button variant="ghost" size="icon" className="h-8 w-8">
                                                 <Edit className="h-4 w-4" />
