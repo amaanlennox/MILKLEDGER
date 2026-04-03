@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { Customer, MilkEntry } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
 import * as db from '@/lib/db';
+import { registerServiceWorker } from '@/lib/notification';
 
 interface AppContextType {
   customers: Customer[];
@@ -32,6 +33,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     async function loadData() {
       if (typeof window !== 'undefined') {
+        registerServiceWorker();
         const [storedCustomers, storedEntries, storedLanguage] = await Promise.all([
           db.get<Customer[]>('customers'),
           db.get<MilkEntry[]>('entries'),

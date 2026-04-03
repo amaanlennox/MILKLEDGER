@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -19,6 +19,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Switch } from "@/components/ui/switch";
+import { areNotificationsEnabled, enableNotifications, disableNotifications } from '@/lib/notification';
+
 
 export default function SettingsPage() {
   const { t, exportBackup, restoreBackup } = useAppContext();
@@ -26,6 +29,21 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupFileContent, setBackupFileContent] = useState<any>(null);
   const [isImportAlertOpen, setIsImportAlertOpen] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [notificationSupport, setNotificationSupport] = useState(true);
+
+  useEffect(() => {
+    const checkSupportAndState = async () => {
+      if (typeof window !== 'undefined') {
+        if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PeriodicSyncManager' in window)) {
+          setNotificationSupport(false);
+        }
+        const enabled = await areNotificationsEnabled();
+        setNotificationsEnabled(enabled);
+      }
+    };
+    checkSupportAndState();
+  }, []);
 
   const handleExport = () => {
     exportBackup();
@@ -84,6 +102,27 @@ export default function SettingsPage() {
       fileInputRef.current?.click();
   }
 
+  const handleNotificationToggle = async (checked: boolean) => {
+    try {
+      if (checked) {
+        await enableNotifications();
+        setNotificationsEnabled(true);
+        toast({ title: t('notificationsEnabled') });
+      } else {
+        await disableNotifications();
+        setNotificationsEnabled(false);
+        toast({ title: t('notificationsDisabled') });
+      }
+    } catch (error: any) {
+      if (error.message.includes('permission')) {
+        toast({ variant: 'destructive', title: t('notificationPermissionDenied') });
+      } else {
+        toast({ variant: 'destructive', title: t('error'), description: error.message });
+      }
+      areNotificationsEnabled().then(setNotificationsEnabled); // Revert state on error
+    }
+  };
+
   return (
     <>
       <div className="container mx-auto p-6 max-w-2xl">
@@ -137,6 +176,29 @@ export default function SettingsPage() {
                   className="hidden" 
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-2xl">{t('notifications')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {notificationSupport ? (
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="notification-toggle" className="text-xl pr-4 flex-1">
+                    {t('enableReminderNotifications')}
+                    <p className="text-sm text-muted-foreground font-normal">{t('notificationDescription')}</p>
+                  </Label>
+                  <Switch
+                    id="notification-toggle"
+                    checked={notificationsEnabled}
+                    onCheckedChange={handleNotificationToggle}
+                  />
+                </div>
+              ) : (
+                <p className="text-muted-foreground">{t('notificationsNotSupported')}</p>
+              )}
             </CardContent>
           </Card>
         </div>

@@ -80,6 +80,14 @@ export const translations = {
     milkBill: "MILK BILL",
     calculation: "Calculation",
     grandTotal: "Grand Total",
+    notifications: "Notifications",
+    enableReminderNotifications: "Enable Reminder Notifications",
+    notificationDescription: "Get a reminder if entries are missed for the day.",
+    notificationsEnabled: "Notifications Enabled",
+    notificationsDisabled: "Notifications Disabled",
+    notificationPermissionDenied: "Notification permission denied.",
+    notificationsNotSupported: "Your browser does not support background notifications.",
+    error: "Error",
   },
   hi: {
     appName: "दूध डायरी",
@@ -161,6 +169,14 @@ export const translations = {
     milkBill: "दूध बिल",
     calculation: "गणना",
     grandTotal: "महा योग",
+    notifications: "सूचनाएं",
+    enableReminderNotifications: "अनुस्मारक सूचनाएं सक्षम करें",
+    notificationDescription: "यदि दिन के लिए प्रविष्टियाँ छूट जाती हैं तो एक अनुस्मारक प्राप्त करें।",
+    notificationsEnabled: "सूचनाएं सक्षम",
+    notificationsDisabled: "सूचनाएं अक्षम",
+    notificationPermissionDenied: "अधिसूचना की अनुमति अस्वीकृत।",
+    notificationsNotSupported: "आपका ब्राउज़र पृष्ठभूमि सूचनाओं का समर्थन नहीं करता है।",
+    error: "त्रुटि",
   },
 };
 
@@ -171,5 +187,6 @@ export type Language = keyof typeof translations;
 
 
     
+
 
 
