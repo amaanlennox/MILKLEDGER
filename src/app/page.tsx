@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold">{t('appName')}</h1>
+        <h1 className="text-xl font-semibold">{t('home')}</h1>
         <Link href="/settings">
           <Button variant="outline" size="icon">
             <Settings className="h-6 w-6" />

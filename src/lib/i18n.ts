@@ -2,7 +2,7 @@
 export const translations = {
   en: {
     appName: "Milk Diary",
-    home: "Home",
+    home: "HOME",
     customers: "Customers",
     addCustomer: "Add Customer",
     editCustomer: "Edit Customer",
@@ -171,4 +171,5 @@ export type Language = keyof typeof translations;
 
 
     
+
 
