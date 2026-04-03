@@ -85,9 +85,13 @@ export const translations = {
     notificationDescription: "Get a reminder if entries are missed for the day.",
     notificationsEnabled: "Notifications Enabled",
     notificationsDisabled: "Notifications Disabled",
-    notificationPermissionDenied: "Notification permission denied.",
+    notificationPermissionDenied: "Notification Permission Denied",
+    notificationPermissionDeniedDescription: "To get reminders, please enable notifications for this site in your browser settings.",
     notificationsNotSupported: "Your browser does not support background notifications.",
     error: "Error",
+    enableNotificationsTitle: "Enable Notifications?",
+    enableNotificationsDescription: "Allow this app to send you reminders for pending milk entries.",
+    allow: "Allow",
   },
   hi: {
     appName: "दूध डायरी",
@@ -174,9 +178,13 @@ export const translations = {
     notificationDescription: "यदि दिन के लिए प्रविष्टियाँ छूट जाती हैं तो एक अनुस्मारक प्राप्त करें।",
     notificationsEnabled: "सूचनाएं सक्षम",
     notificationsDisabled: "सूचनाएं अक्षम",
-    notificationPermissionDenied: "अधिसूचना की अनुमति अस्वीकृत।",
+    notificationPermissionDenied: "अधिसूचना अनुमति अस्वीकृत",
+    notificationPermissionDeniedDescription: "अनुस्मारक प्राप्त करने के लिए, कृपया अपनी ब्राउज़र सेटिंग्स में इस साइट के लिए सूचनाएं सक्षम करें।",
     notificationsNotSupported: "आपका ब्राउज़र पृष्ठभूमि सूचनाओं का समर्थन नहीं करता है।",
     error: "त्रुटि",
+    enableNotificationsTitle: "सूचनाएं सक्षम करें?",
+    enableNotificationsDescription: "लंबित प्रविष्टियों के लिए अनुस्मारक भेजने के लिए इस ऐप को अनुमति दें।",
+    allow: "अनुमति दें",
   },
 };
 
@@ -187,6 +195,7 @@ export type Language = keyof typeof translations;
 
 
     
+
 
 
 

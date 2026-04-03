@@ -31,6 +31,7 @@ export default function SettingsPage() {
   const [isImportAlertOpen, setIsImportAlertOpen] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [notificationSupport, setNotificationSupport] = useState(true);
+  const [isPermissionAlertOpen, setIsPermissionAlertOpen] = useState(false);
 
   useEffect(() => {
     const checkSupportAndState = async () => {
@@ -39,7 +40,7 @@ export default function SettingsPage() {
           setNotificationSupport(false);
         }
         const enabled = await areNotificationsEnabled();
-        setNotificationsEnabled(enabled);
+        setNotificationsEnabled(enabled && Notification.permission === 'granted');
       }
     };
     checkSupportAndState();
@@ -103,24 +104,62 @@ export default function SettingsPage() {
   }
 
   const handleNotificationToggle = async (checked: boolean) => {
-    try {
-      if (checked) {
-        await enableNotifications();
-        setNotificationsEnabled(true);
-        toast({ title: t('notificationsEnabled') });
-      } else {
+    if (!notificationSupport) return;
+
+    if (checked) {
+      if (Notification.permission === 'granted') {
+        try {
+          await enableNotifications();
+          setNotificationsEnabled(true);
+          toast({ title: t('notificationsEnabled') });
+        } catch (error: any) {
+          toast({ variant: 'destructive', title: t('error'), description: error.message });
+          setNotificationsEnabled(false);
+        }
+      } else if (Notification.permission === 'denied') {
+        toast({
+          variant: "destructive",
+          title: t('notificationPermissionDenied'),
+          description: t('notificationPermissionDeniedDescription'),
+        });
+      } else { // 'default'
+        setIsPermissionAlertOpen(true);
+      }
+    } else {
+      try {
         await disableNotifications();
         setNotificationsEnabled(false);
         toast({ title: t('notificationsDisabled') });
+      } catch (error: any) {
+        toast({ variant: 'destructive', title: t('error'), description: error.message });
+        areNotificationsEnabled().then(setNotificationsEnabled);
       }
+    }
+  };
+
+  const handlePermissionAllow = async () => {
+    setIsPermissionAlertOpen(false);
+    try {
+      await enableNotifications();
+      setNotificationsEnabled(true);
+      toast({ title: t('notificationsEnabled') });
     } catch (error: any) {
+      setNotificationsEnabled(false);
       if (error.message.includes('permission')) {
-        toast({ variant: 'destructive', title: t('notificationPermissionDenied') });
+        toast({
+          variant: 'destructive',
+          title: t('notificationPermissionDenied'),
+          description: t('notificationPermissionDeniedDescription'),
+        });
       } else {
         toast({ variant: 'destructive', title: t('error'), description: error.message });
       }
-      areNotificationsEnabled().then(setNotificationsEnabled); // Revert state on error
     }
+  };
+
+  const handlePermissionCancel = () => {
+    setIsPermissionAlertOpen(false);
+    setNotificationsEnabled(false);
   };
 
   return (
@@ -216,6 +255,23 @@ export default function SettingsPage() {
             <AlertDialogCancel onClick={() => setBackupFileContent(null)}>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleImportConfirm}>
               {t('proceed')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isPermissionAlertOpen} onOpenChange={setIsPermissionAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('enableNotificationsTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('enableNotificationsDescription')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handlePermissionCancel}>{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePermissionAllow}>
+              {t('allow')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
