@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
@@ -288,7 +287,7 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2">
+                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2 bg-primary">
                         <FileDown className="mr-2 h-4 w-4" />
                         {t('exportPDF')}
                     </Button>
@@ -301,19 +300,19 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('cow') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="font-semibold">{t('cowPrice')}</p>
-                                    <p className="text-sm text-muted-foreground">{t('totalCowMilk')}: {totals.cowQuantity.toFixed(2)} L</p>
+                                    <p className="font-semibold">{t('totalCowMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('cowPrice')}: Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="font-bold text-lg">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="font-semibold">{t('buffaloPrice')}</p>
-                                    <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}: {totals.buffaloQuantity.toFixed(2)} L</p>
+                                    <p className="font-semibold">{t('totalBuffaloMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('buffaloPrice')}: Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="font-bold text-lg">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         <Separator />
