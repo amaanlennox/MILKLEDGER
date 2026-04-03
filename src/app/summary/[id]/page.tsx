@@ -301,18 +301,18 @@ export default function SummaryPage() {
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalCowMilk')}</p>
-                                    <p className="font-bold text-lg">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="text-sm text-muted-foreground">{totals.cowQuantity.toFixed(2)} L</p>
+                                <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalBuffaloMilk')}</p>
-                                    <p className="font-bold text-lg">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="text-sm text-muted-foreground">{totals.buffaloQuantity.toFixed(2)} L</p>
+                                <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         <Separator />
