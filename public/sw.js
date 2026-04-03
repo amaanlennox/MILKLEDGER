@@ -1,116 +1,125 @@
-// public/sw.js
+/**
+ * A simple database helper for IndexedDB to be used inside the service worker.
+ * This is a simplified version of the main app's db helper.
+ */
+const idb = {
+    open() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('MilkDiaryDB', 1);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+            // NOTE: The upgrade logic is handled by the main app, so we don't need it here.
+            // However, it's good practice to have it for robustness.
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains('keyval')) {
+                    db.createObjectStore('keyval');
+                }
+            };
+        });
+    },
+    async get(key) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction('keyval', 'readonly');
+            const store = transaction.objectStore('keyval');
+            const request = store.get(key);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
+    }
+};
 
-const DB_NAME = 'MilkDiaryDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'keyval';
-
-// Function to open IndexedDB and get a value
-function getFromDb(key) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onerror = (event) => reject('DB error');
-    request.onsuccess = (event) => {
-      const db = event.target.result;
-      const transaction = db.transaction([STORE_NAME], 'readonly');
-      const store = transaction.objectStore(STORE_NAME);
-      const getRequest = store.get(key);
-      getRequest.onsuccess = () => resolve(getRequest.result);
-      getRequest.onerror = () => reject('Failed to get value');
-    };
-  });
-}
-
-// Function to set a value in IndexedDB
-function setInDb(key, value) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onerror = (event) => reject('DB error');
-    request.onsuccess = (event) => {
-      const db = event.target.result;
-      const transaction = db.transaction([STORE_NAME], 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
-      const putRequest = store.put(value, key);
-      putRequest.onsuccess = () => resolve();
-      putRequest.onerror = () => reject('Failed to set value');
-    };
-  });
-}
-
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-
+/**
+ * Listens for the periodic sync event to check for missed entries.
+ */
 self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'daily-entry-check') {
-    event.waitUntil(checkAndNotify());
-  }
+    if (event.tag === 'daily-entry-check') {
+        event.waitUntil(checkEntriesAndNotify());
+    }
 });
 
-async function checkAndNotify() {
-  const notificationsEnabled = await getFromDb('notificationsEnabled');
-  if (!notificationsEnabled) {
-    return;
-  }
+/**
+ * Checks for missed entries and shows a notification if needed.
+ */
+async function checkEntriesAndNotify() {
+    // First, check if notifications are enabled by the user in the app settings.
+    const notificationsEnabled = await idb.get('notificationsEnabled');
+    if (!notificationsEnabled) {
+        return; // User has disabled notifications, so we stop here.
+    }
+    
+    const now = new Date();
+    // Only run the check after 9:30 PM local time.
+    const isAfterTime = now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() >= 30);
+    
+    if (!isAfterTime) {
+        return; // It's too early to send a reminder.
+    }
 
-  const today = new Date().toISOString().split('T')[0];
-  const lastNotificationDate = await getFromDb('lastNotificationDate');
+    try {
+        const customers = await idb.get('customers') || [];
+        const entries = await idb.get('entries') || [];
 
-  if (lastNotificationDate === today) {
-    return; // Already notified today
-  }
-  
-  const customers = await getFromDb('customers') || [];
-  const entries = await getFromDb('entries') || [];
+        if (customers.length === 0) {
+            return; // No customers to check for.
+        }
 
-  if (customers.length === 0) {
-    return;
-  }
+        const todayStr = now.toISOString().split('T')[0]; // Format: YYYY-MM-DD
 
-  const todayEntries = entries.filter(e => e.date === today);
-  const completedCustomerIds = new Set(todayEntries.map(e => e.customerId));
-  
-  const totalCustomers = customers.length;
-  const completedCount = completedCustomerIds.size;
-  const missingCount = totalCustomers - completedCount;
+        const customersWithEntriesToday = new Set(
+            entries
+                .filter(e => e.date === todayStr)
+                .map(e => e.customerId)
+        );
+        
+        // If all entries for today have been made, there's nothing to do.
+        if (customersWithEntriesToday.size === customers.length) {
+            return;
+        }
 
-  if (missingCount === 0) {
-    return; // All entries are done
-  }
+        // If we reach here, it's after 9:30 PM and some entries are missing. Time to notify.
+        const lang = await idb.get('language') || 'en';
+        const title = lang === 'hi' ? 'लंबित दूध प्रविष्टियाँ' : 'Pending Milk Entries';
+        const body = lang === 'hi' ? 'आज के लिए कुछ ग्राहकों की प्रविष्टियाँ अभी भी गायब हैं।' : 'Some customer entries for today are still missing.';
+        
+        // Show the notification. The tag ensures that we don't stack up multiple reminders.
+        await self.registration.showNotification(title, {
+            body: body,
+            tag: 'missed-entries-notification'
+        });
 
-  const now = new Date();
-  const isAfter930PM = now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() >= 30);
-  const completionPercentage = (completedCount / totalCustomers) * 100;
-  
-  const shouldNotify = isAfter930PM || (completionPercentage > 70 && missingCount > 0);
-
-  if (shouldNotify) {
-    self.registration.showNotification('Pending Milk Entries', {
-      body: 'Some customer entries for today are still missing.',
-    });
-    await setInDb('lastNotificationDate', today);
-  }
+    } catch (error) {
+        // Log any errors, but don't crash the service worker.
+        console.error('Error checking entries for notification:', error);
+    }
 }
 
-// When a notification is clicked, focus the client
+
+/**
+ * Handles what happens when a user clicks on the notification.
+ */
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      if (clientList.length > 0) {
-        let client = clientList[0];
-        for (let i = 0; i < clientList.length; i++) {
-          if (clientList[i].focused) {
-            client = clientList[i];
-          }
-        }
-        return client.focus();
-      }
-      return clients.openWindow('/');
-    })
-  );
+    event.notification.close();
+    
+    const urlToOpen = new URL('/daily-entry', self.location.origin).href;
+
+    // This logic finds an open window for the app and focuses it,
+    // or opens a new one if not found.
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                // A simple check to find a client for the app's origin.
+                if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+                    // Navigate to the daily entry page if not already there, then focus.
+                    client.navigate(urlToOpen);
+                    return client.focus();
+                }
+            }
+            // If no client window is found, open a new one.
+            if (clients.openWindow) {
+                return clients.openWindow(urlToOpen);
+            }
+        })
+    );
 });
