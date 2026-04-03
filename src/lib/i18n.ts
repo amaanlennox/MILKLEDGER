@@ -72,7 +72,7 @@ export const translations = {
     importSuccess: "Data imported successfully.",
     importError: "Failed to import data. The file might be corrupted or in the wrong format.",
     exportSuccess: "Data exported successfully.",
-    dateEntries: "Daily Entries",
+    dailyEntries: "Daily Entries",
     exportPDF: "Export PDF",
     exportOptions: "Export Options",
     downloadPDF: "Download PDF",
@@ -153,7 +153,7 @@ export const translations = {
     importSuccess: "डेटा सफलतापूर्वक आयात किया गया।",
     importError: "डेटा आयात करने में विफल। फ़ाइल दूषित या गलत प्रारूप में हो सकती है।",
     exportSuccess: "डेटा सफलतापूर्वक निर्यात किया गया।",
-    dateEntries: "दैनिक प्रविष्टियाँ",
+    dailyEntries: "दैनिक प्रविष्टियाँ",
     exportPDF: "पीडीएफ निर्यात करें",
     exportOptions: "निर्यात विकल्प",
     downloadPDF: "पीडीएफ डाउनलोड करें",
@@ -171,3 +171,4 @@ export type Language = keyof typeof translations;
 
 
     
+

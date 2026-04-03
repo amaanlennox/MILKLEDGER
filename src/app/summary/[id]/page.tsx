@@ -301,18 +301,18 @@ export default function SummaryPage() {
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalCowMilk')}</p>
-                                    <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
+                                    <p className="font-bold text-lg">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="text-sm text-muted-foreground">{t('cowPrice')}: Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                <p className="text-sm text-muted-foreground">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
                                     <p className="font-semibold">{t('totalBuffaloMilk')}</p>
-                                    <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
+                                    <p className="font-bold text-lg">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
-                                <p className="text-sm text-muted-foreground">{t('buffaloPrice')}: Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                <p className="text-sm text-muted-foreground">{totals.buffaloQuantity.toFixed(2)} L</p>
                             </div>
                         )}
                         <Separator />
@@ -326,7 +326,7 @@ export default function SummaryPage() {
 
             <Card>
                 <CardHeader className="p-4">
-                    <CardTitle>{t('dateEntries')}</CardTitle>
+                    <CardTitle>{t('dailyEntries')}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0 sm:p-4 sm:pt-0">
                     <div className="space-y-2 overflow-x-auto">
@@ -336,10 +336,10 @@ export default function SummaryPage() {
                                 <div key={entry.id} className="flex items-center justify-between rounded-md border p-3 my-2">
                                     <div className="space-y-1">
                                         <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
-                                        <span className="font-bold text-base">Rs. {(entry.total || 0).toFixed(2)}</span>
+                                        <span className="text-sm text-muted-foreground">Rs. {(entry.total || 0).toFixed(2)}</span>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
-                                        <div className="flex flex-col items-end text-sm text-muted-foreground">
+                                        <div className="flex flex-col items-end font-bold text-base">
                                             {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
                                                 <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
                                             )}
@@ -347,7 +347,7 @@ export default function SummaryPage() {
                                                 <span>{t('buffalo')}: {(entry.buffaloQuantity || 0).toFixed(2)} L</span>
                                             )}
                                             {(entry.cowQuantity || 0) === 0 && (entry.buffaloQuantity || 0) === 0 && (
-                                                <span className="text-xs">{t('noMilk')}</span>
+                                                <span className="text-xs font-normal text-muted-foreground">{t('noMilk')}</span>
                                             )}
                                         </div>
                                         <Link href={`/daily-entry?date=${entry.date}`}>
