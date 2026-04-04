@@ -122,12 +122,13 @@ export default function SummaryPage() {
             const currentDate = new Date(year, month, day);
             const dateString = format(currentDate, 'yyyy-MM-dd');
             const entry = monthlyEntries.find(e => e.date === dateString);
+            const dailyTotal = entry ? ((entry.cowQuantity || 0) * (entry.cowRate || 0)) + ((entry.buffaloQuantity || 0) * (entry.buffaloRate || 0)) : 0;
             
             return [
                 format(currentDate, 'dd MMM'),
                 (entry?.cowQuantity && entry.cowQuantity > 0) ? entry.cowQuantity.toFixed(2) : '-',
                 (entry?.buffaloQuantity && entry.buffaloQuantity > 0) ? entry.buffaloQuantity.toFixed(2) : '-',
-                (entry?.total && entry.total > 0) ? `Rs. ${entry.total.toFixed(2)}` : '-'
+                (dailyTotal > 0) ? `Rs. ${dailyTotal.toFixed(2)}` : '-'
             ];
         });
     
@@ -300,8 +301,8 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('cow') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="font-semibold">{t('totalCowMilk')}</p>
-                                    <p className="text-sm text-muted-foreground">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">{t('totalCowMilk')}</p>
+                                    <p className="font-semibold">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
@@ -309,8 +310,8 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="font-semibold">{t('totalBuffaloMilk')}</p>
-                                    <p className="text-sm text-muted-foreground">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}</p>
+                                    <p className="font-semibold">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
                             </div>
@@ -336,10 +337,12 @@ export default function SummaryPage() {
                                 <div key={entry.id} className="flex items-center justify-between rounded-md border p-3 my-2">
                                     <div className="space-y-1">
                                         <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
-                                        <span className="text-sm text-muted-foreground">Rs. {(entry.total || 0).toFixed(2)}</span>
+                                        <p className="font-bold text-lg">
+                                            Rs. {(((entry.cowQuantity || 0) * (entry.cowRate || 0)) + ((entry.buffaloQuantity || 0) * (entry.buffaloRate || 0))).toFixed(2)}
+                                        </p>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
-                                        <div className="flex flex-col items-end font-bold text-base">
+                                        <div className="flex flex-col items-end text-muted-foreground text-sm">
                                             {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
                                                 <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
                                             )}
