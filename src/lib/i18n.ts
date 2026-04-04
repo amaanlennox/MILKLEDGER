@@ -85,6 +85,7 @@ export const translations = {
     inAppRemindersDescription: "Show pending entry reminders on the Home screen.",
     pendingEntries: "Pending Entries",
     noPendingEntries: "All entries completed for today.",
+    noEntryToday: "NO ENTRY TODAY",
   },
   hi: {
     appName: "दूध डायरी",
@@ -171,6 +172,7 @@ export const translations = {
     inAppRemindersDescription: "होम स्क्रीन पर लंबित प्रविष्टि अनुस्मारक दिखाएं।",
     pendingEntries: "लंबित प्रविष्टियाँ",
     noPendingEntries: "आज के लिए सभी प्रविष्टियाँ पूरी हो गईं।",
+    noEntryToday: "आज कोई प्रविष्टि नहीं",
   },
 };
 

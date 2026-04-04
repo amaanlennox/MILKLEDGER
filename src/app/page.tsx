@@ -48,8 +48,12 @@ function Reminders() {
           ) : (
             <CarouselItem className="pl-2 basis-full">
                <Card className="flex items-center justify-center h-40 border-dashed">
-                  <CardContent className="p-6 text-center text-muted-foreground">
-                    <p>{t('noPendingEntries')}</p>
+                  <CardContent className="p-6 text-center">
+                    {!anyEntryMadeToday ? (
+                        <p className="text-destructive font-semibold">{t('noEntryToday')}</p>
+                    ) : (
+                        <p className="text-muted-foreground">{t('noPendingEntries')}</p>
+                    )}
                   </CardContent>
                 </Card>
             </CarouselItem>
