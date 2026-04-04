@@ -1,125 +1,124 @@
-/**
- * A simple database helper for IndexedDB to be used inside the service worker.
- * This is a simplified version of the main app's db helper.
- */
-const idb = {
-    open() {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open('MilkDiaryDB', 1);
-            request.onerror = () => reject(request.error);
-            request.onsuccess = () => resolve(request.result);
-            // NOTE: The upgrade logic is handled by the main app, so we don't need it here.
-            // However, it's good practice to have it for robustness.
-            request.onupgradeneeded = (event) => {
-                const db = event.target.result;
-                if (!db.objectStoreNames.contains('keyval')) {
-                    db.createObjectStore('keyval');
-                }
-            };
-        });
-    },
-    async get(key) {
-        const db = await this.open();
-        return new Promise((resolve, reject) => {
-            const transaction = db.transaction('keyval', 'readonly');
-            const store = transaction.objectStore('keyval');
-            const request = store.get(key);
-            request.onerror = () => reject(request.error);
-            request.onsuccess = () => resolve(request.result);
-        });
-    }
-};
 
-/**
- * Listens for the periodic sync event to check for missed entries.
- */
-self.addEventListener('periodicsync', (event) => {
-    if (event.tag === 'daily-entry-check') {
-        event.waitUntil(checkEntriesAndNotify());
-    }
-});
+const DB_NAME = 'MilkDiaryDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'keyval';
 
-/**
- * Checks for missed entries and shows a notification if needed.
- */
-async function checkEntriesAndNotify() {
-    // First, check if notifications are enabled by the user in the app settings.
-    const notificationsEnabled = await idb.get('notificationsEnabled');
-    if (!notificationsEnabled) {
-        return; // User has disabled notifications, so we stop here.
-    }
-    
-    const now = new Date();
-    // Only run the check after 9:30 PM local time.
-    const isAfterTime = now.getHours() > 21 || (now.getHours() === 21 && now.getMinutes() >= 30);
-    
-    if (!isAfterTime) {
-        return; // It's too early to send a reminder.
-    }
-
-    try {
-        const customers = await idb.get('customers') || [];
-        const entries = await idb.get('entries') || [];
-
-        if (customers.length === 0) {
-            return; // No customers to check for.
-        }
-
-        const todayStr = now.toISOString().split('T')[0]; // Format: YYYY-MM-DD
-
-        const customersWithEntriesToday = new Set(
-            entries
-                .filter(e => e.date === todayStr)
-                .map(e => e.customerId)
-        );
-        
-        // If all entries for today have been made, there's nothing to do.
-        if (customersWithEntriesToday.size === customers.length) {
-            return;
-        }
-
-        // If we reach here, it's after 9:30 PM and some entries are missing. Time to notify.
-        const lang = await idb.get('language') || 'en';
-        const title = lang === 'hi' ? 'लंबित दूध प्रविष्टियाँ' : 'Pending Milk Entries';
-        const body = lang === 'hi' ? 'आज के लिए कुछ ग्राहकों की प्रविष्टियाँ अभी भी गायब हैं।' : 'Some customer entries for today are still missing.';
-        
-        // Show the notification. The tag ensures that we don't stack up multiple reminders.
-        await self.registration.showNotification(title, {
-            body: body,
-            tag: 'missed-entries-notification'
-        });
-
-    } catch (error) {
-        // Log any errors, but don't crash the service worker.
-        console.error('Error checking entries for notification:', error);
-    }
+function getDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      // @ts-ignore
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+  });
 }
 
+function get(key) {
+  return getDb().then((db) => {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  });
+}
 
-/**
- * Handles what happens when a user clicks on the notification.
- */
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
+function set(key, value) {
+  return getDb().then((db) => {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.put(value, key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  });
+}
+
+self.addEventListener('periodicsync', (event) => {
+  // @ts-ignore
+  if (event.tag === 'daily-entry-check') {
+    // @ts-ignore
+    event.waitUntil(checkAndNotify());
+  }
+});
+
+async function checkAndNotify() {
+  const now = new Date();
+  const hour = now.getHours();
+
+  const isAfterTime = hour > 21 || (hour === 21 && now.getMinutes() >= 30);
+
+  if (!isAfterTime) return;
+
+  try {
+    const [customers, entries, lastNotification] = await Promise.all([
+      get('customers'),
+      get('entries'),
+      get('lastNotificationDate'),
+    ]);
+
+    const todayStr = now.toISOString().split('T')[0];
+    if (lastNotification === todayStr) {
+      return; 
+    }
+
+    if (!customers || customers.length === 0) {
+      return;
+    }
+
+    const entriesToday = (entries || []).filter((e) => e.date === todayStr);
+    const enteredCustomerIds = new Set(entriesToday.map((e) => e.customerId));
+
+    const totalCustomers = customers.length;
     
-    const urlToOpen = new URL('/daily-entry', self.location.origin).href;
+    if (enteredCustomerIds.size < totalCustomers) {
+      // @ts-ignore
+      self.registration.showNotification('Pending Milk Entries', {
+        body: 'Some customer entries for today are still missing.',
+        icon: '/icon-192x192.png',
+      });
+      await set('lastNotificationDate', todayStr);
+    }
+  } catch (e) {
+    console.error('Failed to check and notify', e);
+  }
+}
 
-    // This logic finds an open window for the app and focuses it,
-    // or opens a new one if not found.
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            for (const client of clientList) {
-                // A simple check to find a client for the app's origin.
-                if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
-                    // Navigate to the daily entry page if not already there, then focus.
-                    client.navigate(urlToOpen);
-                    return client.focus();
-                }
-            }
-            // If no client window is found, open a new one.
-            if (clients.openWindow) {
-                return clients.openWindow(urlToOpen);
-            }
-        })
-    );
+self.addEventListener('notificationclick', (event) => {
+  // @ts-ignore
+  event.notification.close();
+  // @ts-ignore
+  event.waitUntil(
+    // @ts-ignore
+    clients.matchAll({ type: 'window' }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url === '/' && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      // @ts-ignore
+      if (clients.openWindow) {
+        // @ts-ignore
+        return clients.openWindow('/');
+      }
+    })
+  );
+});
+
+self.addEventListener('install', (event) => {
+    // @ts-ignore
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    // @ts-ignore
+  event.waitUntil(self.clients.claim());
 });

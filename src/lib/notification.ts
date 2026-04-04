@@ -25,10 +25,7 @@ export async function enableNotifications() {
     if (!('serviceWorker' in navigator) || !('Notification' in window)) {
         throw new Error('Notifications not supported.');
     }
-    // @ts-ignore
-    if (!('PeriodicSyncManager' in window)) {
-        throw new Error('Periodic Background Sync not supported.');
-    }
+
     await requestPermission();
 
     const registration = await navigator.serviceWorker.ready;
@@ -38,7 +35,7 @@ export async function enableNotifications() {
         try {
             // @ts-ignore
             await registration.periodicSync.register('daily-entry-check', {
-                minInterval: 12 * 60 * 60 * 1000, // 12 hours
+                minInterval: 24 * 60 * 60 * 1000, // 24 hours
             });
             await set('notificationsEnabled', true);
         } catch (error) {

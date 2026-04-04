@@ -36,7 +36,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const checkSupportAndState = async () => {
       if (typeof window !== 'undefined') {
-        if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PeriodicSyncManager' in window)) {
+        if (!('serviceWorker' in navigator) || !('Notification' in window)) {
           setNotificationSupport(false);
         }
         const enabled = await areNotificationsEnabled();
