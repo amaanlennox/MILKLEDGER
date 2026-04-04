@@ -20,31 +20,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
-import { areNotificationsEnabled, enableNotifications, disableNotifications } from '@/lib/notification';
-
 
 export default function SettingsPage() {
-  const { t, exportBackup, restoreBackup } = useAppContext();
+  const { t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled } = useAppContext();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupFileContent, setBackupFileContent] = useState<any>(null);
   const [isImportAlertOpen, setIsImportAlertOpen] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-  const [notificationSupport, setNotificationSupport] = useState(true);
-  const [isPermissionAlertOpen, setIsPermissionAlertOpen] = useState(false);
-
-  useEffect(() => {
-    const checkSupportAndState = async () => {
-      if (typeof window !== 'undefined') {
-        if (!('serviceWorker' in navigator) || !('Notification' in window)) {
-          setNotificationSupport(false);
-        }
-        const enabled = await areNotificationsEnabled();
-        setNotificationsEnabled(enabled && Notification.permission === 'granted');
-      }
-    };
-    checkSupportAndState();
-  }, []);
 
   const handleExport = () => {
     exportBackup();
@@ -102,65 +84,6 @@ export default function SettingsPage() {
   const handleImportClick = () => {
       fileInputRef.current?.click();
   }
-
-  const handleNotificationToggle = async (checked: boolean) => {
-    if (!notificationSupport) return;
-
-    if (checked) {
-      if (Notification.permission === 'granted') {
-        try {
-          await enableNotifications();
-          setNotificationsEnabled(true);
-          toast({ title: t('notificationsEnabled') });
-        } catch (error: any) {
-          toast({ variant: 'destructive', title: t('error'), description: error.message });
-          setNotificationsEnabled(false);
-        }
-      } else if (Notification.permission === 'denied') {
-        toast({
-          variant: "destructive",
-          title: t('notificationPermissionDenied'),
-          description: t('notificationPermissionDeniedDescription'),
-        });
-      } else { // 'default'
-        setIsPermissionAlertOpen(true);
-      }
-    } else {
-      try {
-        await disableNotifications();
-        setNotificationsEnabled(false);
-        toast({ title: t('notificationsDisabled') });
-      } catch (error: any) {
-        toast({ variant: 'destructive', title: t('error'), description: error.message });
-        areNotificationsEnabled().then(setNotificationsEnabled);
-      }
-    }
-  };
-
-  const handlePermissionAllow = async () => {
-    setIsPermissionAlertOpen(false);
-    try {
-      await enableNotifications();
-      setNotificationsEnabled(true);
-      toast({ title: t('notificationsEnabled') });
-    } catch (error: any) {
-      setNotificationsEnabled(false);
-      if (error.message.includes('permission')) {
-        toast({
-          variant: 'destructive',
-          title: t('notificationPermissionDenied'),
-          description: t('notificationPermissionDeniedDescription'),
-        });
-      } else {
-        toast({ variant: 'destructive', title: t('error'), description: error.message });
-      }
-    }
-  };
-
-  const handlePermissionCancel = () => {
-    setIsPermissionAlertOpen(false);
-    setNotificationsEnabled(false);
-  };
 
   return (
     <>
@@ -220,24 +143,20 @@ export default function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">{t('notifications')}</CardTitle>
+              <CardTitle className="text-2xl">{t('reminders')}</CardTitle>
             </CardHeader>
             <CardContent>
-              {notificationSupport ? (
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="notification-toggle" className="text-xl pr-4 flex-1">
-                    {t('enableReminderNotifications')}
-                    <p className="text-sm text-muted-foreground font-normal">{t('notificationDescription')}</p>
-                  </Label>
-                  <Switch
-                    id="notification-toggle"
-                    checked={notificationsEnabled}
-                    onCheckedChange={handleNotificationToggle}
-                  />
-                </div>
-              ) : (
-                <p className="text-muted-foreground">{t('notificationsNotSupported')}</p>
-              )}
+              <div className="flex items-center justify-between">
+                <Label htmlFor="reminder-toggle" className="text-xl pr-4 flex-1">
+                  {t('enableInAppReminders')}
+                  <p className="text-sm text-muted-foreground font-normal">{t('inAppRemindersDescription')}</p>
+                </Label>
+                <Switch
+                  id="reminder-toggle"
+                  checked={inAppRemindersEnabled}
+                  onCheckedChange={setInAppRemindersEnabled}
+                />
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -255,23 +174,6 @@ export default function SettingsPage() {
             <AlertDialogCancel onClick={() => setBackupFileContent(null)}>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleImportConfirm}>
               {t('proceed')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={isPermissionAlertOpen} onOpenChange={setIsPermissionAlertOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('enableNotificationsTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('enableNotificationsDescription')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={handlePermissionCancel}>{t('cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={handlePermissionAllow}>
-              {t('allow')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -4,7 +4,6 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { Customer, MilkEntry } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
 import * as db from '@/lib/db';
-import { registerServiceWorker } from '@/lib/notification';
 
 interface AppContextType {
   customers: Customer[];
@@ -20,6 +19,8 @@ interface AppContextType {
   t: (key: keyof typeof translations.en) => string;
   exportBackup: () => void;
   restoreBackup: (backupData: any) => boolean;
+  inAppRemindersEnabled: boolean;
+  setInAppRemindersEnabled: (enabled: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -28,21 +29,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [entries, setEntries] = useState<MilkEntry[]>([]);
   const [language, setLanguageState] = useState<Language>('en');
+  const [inAppRemindersEnabled, setInAppRemindersEnabledState] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
     async function loadData() {
       if (typeof window !== 'undefined') {
-        registerServiceWorker();
-        const [storedCustomers, storedEntries, storedLanguage] = await Promise.all([
+        const [storedCustomers, storedEntries, storedLanguage, storedRemindersEnabled] = await Promise.all([
           db.get<Customer[]>('customers'),
           db.get<MilkEntry[]>('entries'),
           db.get<Language>('language'),
+          db.get<boolean>('inAppRemindersEnabled')
         ]);
 
         setCustomers(storedCustomers || []);
         setEntries(storedEntries || []);
         setLanguageState(storedLanguage || 'en');
+        setInAppRemindersEnabledState(storedRemindersEnabled ?? true); // Default to true
         setIsDataLoaded(true);
       }
     }
@@ -52,6 +55,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => { if (isDataLoaded) db.set('customers', customers); }, [customers, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('entries', entries); }, [entries, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('language', language); }, [language, isDataLoaded]);
+  useEffect(() => { if (isDataLoaded) db.set('inAppRemindersEnabled', inAppRemindersEnabled); }, [inAppRemindersEnabled, isDataLoaded]);
+
 
   const addCustomer = useCallback((customer: Omit<Customer, 'id'>) => {
     const newCustomer = { ...customer, id: crypto.randomUUID() };
@@ -96,6 +101,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setLanguageState(lang);
   };
 
+  const setInAppRemindersEnabled = (enabled: boolean) => {
+    setInAppRemindersEnabledState(enabled);
+  }
+
   const t = useCallback((key: keyof typeof translations.en) => {
     return translations[language]?.[key] || translations.en[key];
   }, [language]);
@@ -105,6 +114,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       customers,
       entries,
       language,
+      inAppRemindersEnabled,
     };
     const jsonString = JSON.stringify(backupData, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
@@ -124,16 +134,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const newCustomers = backupData.customers;
         const newEntries = backupData.entries;
         const newLanguage = (backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) ? backupData.language : 'en';
+        const newInAppRemindersEnabled = backupData.inAppRemindersEnabled ?? true;
 
         // Set state
         setCustomers(newCustomers);
         setEntries(newEntries);
         setLanguageState(newLanguage);
+        setInAppRemindersEnabledState(newInAppRemindersEnabled);
         
         // Persist to IndexedDB
         db.set('customers', newCustomers);
         db.set('entries', newEntries);
         db.set('language', newLanguage);
+        db.set('inAppRemindersEnabled', newInAppRemindersEnabled);
 
         return true;
       }
@@ -150,7 +163,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, language, setLanguage, t, exportBackup, restoreBackup }}>
+    <AppContext.Provider value={{ customers, entries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, language, setLanguage, t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled }}>
       {children}
     </AppContext.Provider>
   );

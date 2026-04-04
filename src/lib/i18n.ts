@@ -80,18 +80,11 @@ export const translations = {
     milkBill: "MILK BILL",
     calculation: "Calculation",
     grandTotal: "Grand Total",
-    notifications: "Notifications",
-    enableReminderNotifications: "Enable Reminder Notifications",
-    notificationDescription: "Get a reminder if entries are missed for the day.",
-    notificationsEnabled: "Notifications Enabled",
-    notificationsDisabled: "Notifications Disabled",
-    notificationPermissionDenied: "Notification Permission Denied",
-    notificationPermissionDeniedDescription: "To get reminders, please enable notifications for this site in your browser settings.",
-    notificationsNotSupported: "Your browser does not support background notifications.",
-    error: "Error",
-    enableNotificationsTitle: "Enable Notifications?",
-    enableNotificationsDescription: "Allow this app to send you reminders for pending milk entries.",
-    allow: "Allow",
+    reminders: "Reminders",
+    enableInAppReminders: "Enable In-App Reminders",
+    inAppRemindersDescription: "Show pending entry reminders on the Home screen.",
+    pendingEntries: "Pending Entries",
+    noPendingEntries: "All entries completed for today.",
   },
   hi: {
     appName: "दूध डायरी",
@@ -173,29 +166,12 @@ export const translations = {
     milkBill: "दूध बिल",
     calculation: "गणना",
     grandTotal: "महा योग",
-    notifications: "सूचनाएं",
-    enableReminderNotifications: "अनुस्मारक सूचनाएं सक्षम करें",
-    notificationDescription: "यदि दिन के लिए प्रविष्टियाँ छूट जाती हैं तो एक अनुस्मारक प्राप्त करें।",
-    notificationsEnabled: "सूचनाएं सक्षम",
-    notificationsDisabled: "सूचनाएं अक्षम",
-    notificationPermissionDenied: "अधिसूचना अनुमति अस्वीकृत",
-    notificationPermissionDeniedDescription: "अनुस्मारक प्राप्त करने के लिए, कृपया अपनी ब्राउज़र सेटिंग्स में इस साइट के लिए सूचनाएं सक्षम करें।",
-    notificationsNotSupported: "आपका ब्राउज़र पृष्ठभूमि सूचनाओं का समर्थन नहीं करता है।",
-    error: "त्रुटि",
-    enableNotificationsTitle: "सूचनाएं सक्षम करें?",
-    enableNotificationsDescription: "लंबित प्रविष्टियों के लिए अनुस्मारक भेजने के लिए इस ऐप को अनुमति दें।",
-    allow: "अनुमति दें",
+    reminders: "अनुस्मारक",
+    enableInAppReminders: "इन-ऐप अनुस्मारक सक्षम करें",
+    inAppRemindersDescription: "होम स्क्रीन पर लंबित प्रविष्टि अनुस्मारक दिखाएं।",
+    pendingEntries: "लंबित प्रविष्टियाँ",
+    noPendingEntries: "आज के लिए सभी प्रविष्टियाँ पूरी हो गईं।",
   },
 };
 
 export type Language = keyof typeof translations;
-
-    
-
-
-
-    
-
-
-
-
