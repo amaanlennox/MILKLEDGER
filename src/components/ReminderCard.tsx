@@ -11,7 +11,6 @@ import { Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
 
 export function ReminderCard({ customer }: { customer: Customer }) {
     const { addOrUpdateEntry, t } = useAppContext();
@@ -54,43 +53,45 @@ export function ReminderCard({ customer }: { customer: Customer }) {
         }
     }
 
-    const hasTwoMilkTypes = (customer.milkTypes || []).length > 1;
-
     return (
         <Card className="w-full">
             <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-lg">{customer.name}</CardTitle>
             </CardHeader>
-            <CardContent className={cn("p-4 pt-2", hasTwoMilkTypes ? "space-y-2" : "space-y-3")}>
-                {(customer.milkTypes || []).includes('cow') && (
-                    <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`rem-cow-qty-${customer.id}`} className="text-sm font-medium whitespace-nowrap">{t('cowMilk')}</Label>
-                        <Input 
-                            id={`rem-cow-qty-${customer.id}`}
-                            type="number" 
-                            value={cowQuantity} 
-                            onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
-                            className={cn("w-20 text-center", hasTwoMilkTypes ? "h-9 text-sm" : "h-10 text-base")}
-                            placeholder='L'
-                            disabled={isZero}
-                        />
-                    </div>
-                )}
-                {(customer.milkTypes || []).includes('buffalo') && (
-                     <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`rem-buffalo-qty-${customer.id}`} className="text-sm font-medium whitespace-nowrap">{t('buffaloMilk')}</Label>
-                         <Input 
-                            id={`rem-buffalo-qty-${customer.id}`}
-                            type="number" 
-                            value={buffaloQuantity} 
-                            onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
-                            className={cn("w-20 text-center", hasTwoMilkTypes ? "h-9 text-sm" : "h-10 text-base")}
-                            placeholder='L'
-                            disabled={isZero}
-                        />
-                    </div>
-                )}
-                 <div className="flex items-center space-x-2 pt-2">
+            <CardContent className="p-4 pt-2 space-y-2">
+                <div className="flex items-center justify-between gap-2 h-10">
+                    {(customer.milkTypes || []).includes('cow') && (
+                        <>
+                            <Label htmlFor={`rem-cow-qty-${customer.id}`} className="text-sm font-medium whitespace-nowrap">{t('cowMilk')}</Label>
+                            <Input 
+                                id={`rem-cow-qty-${customer.id}`}
+                                type="number" 
+                                value={cowQuantity} 
+                                onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
+                                className="w-20 text-center h-10 text-base"
+                                placeholder='L'
+                                disabled={isZero}
+                            />
+                        </>
+                    )}
+                </div>
+                <div className="flex items-center justify-between gap-2 h-10">
+                    {(customer.milkTypes || []).includes('buffalo') && (
+                        <>
+                            <Label htmlFor={`rem-buffalo-qty-${customer.id}`} className="text-sm font-medium whitespace-nowrap">{t('buffaloMilk')}</Label>
+                            <Input 
+                                id={`rem-buffalo-qty-${customer.id}`}
+                                type="number" 
+                                value={buffaloQuantity} 
+                                onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
+                                className="w-20 text-center h-10 text-base"
+                                placeholder='L'
+                                disabled={isZero}
+                            />
+                        </>
+                    )}
+                </div>
+                 <div className="flex items-center space-x-2">
                     <Checkbox id={`rem-zero-check-${customer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
                     <Label htmlFor={`rem-zero-check-${customer.id}`} className="text-sm font-medium leading-none">
                         {t('noMilk')}
