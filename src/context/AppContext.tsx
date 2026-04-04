@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
@@ -97,19 +98,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return customers.find(c => c.id === id);
   }, [customers]);
 
-  const setLanguage = (lang: Language) => {
+  const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
-  };
+  }, []);
 
-  const setInAppRemindersEnabled = (enabled: boolean) => {
+  const setInAppRemindersEnabled = useCallback((enabled: boolean) => {
     setInAppRemindersEnabledState(enabled);
-  }
+  }, []);
 
   const t = useCallback((key: keyof typeof translations.en) => {
     return translations[language]?.[key] || translations.en[key];
   }, [language]);
   
-  const exportBackup = () => {
+  const exportBackup = useCallback(() => {
     const backupData = {
       customers,
       entries,
@@ -126,9 +127,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  };
+  }, [customers, entries, language, inAppRemindersEnabled]);
 
-  const restoreBackup = (backupData: any): boolean => {
+  const restoreBackup = useCallback((backupData: any): boolean => {
     try {
       if (backupData && Array.isArray(backupData.customers) && Array.isArray(backupData.entries)) {
         const newCustomers = backupData.customers;
@@ -155,7 +156,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       console.error("Error restoring backup:", error);
       return false;
     }
-  };
+  }, []);
 
 
   if (!isDataLoaded) {
