@@ -22,9 +22,10 @@ export function ReminderCard({ customer }: { customer: Customer }) {
     const [buffaloQuantity, setBuffaloQuantity] = useState(0);
     
     useEffect(() => {
-        setCowQuantity(customer.defaultCowQuantity ?? 0);
-        setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
-    }, [customer.defaultCowQuantity, customer.defaultBuffaloQuantity]);
+        const milkTypes = customer.milkTypes || [];
+        setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
+        setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
+    }, [customer.defaultCowQuantity, customer.defaultBuffaloQuantity, customer.milkTypes]);
 
     const handleSave = () => {
         addOrUpdateEntry({
@@ -44,12 +45,13 @@ export function ReminderCard({ customer }: { customer: Customer }) {
     const isZero = cowQuantity === 0 && buffaloQuantity === 0;
 
     const handleZeroCheck = (checked: boolean | 'indeterminate') => {
+        const milkTypes = customer.milkTypes || [];
         if (checked) {
             setCowQuantity(0);
             setBuffaloQuantity(0);
         } else {
-            setCowQuantity(customer.defaultCowQuantity ?? 0);
-            setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+            setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
         }
     }
 
@@ -68,7 +70,7 @@ export function ReminderCard({ customer }: { customer: Customer }) {
                                 type="number" 
                                 value={cowQuantity} 
                                 onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
-                                className="w-20 text-center h-10 text-base"
+                                className="w-20 text-center h-8 text-sm"
                                 placeholder='L'
                                 disabled={isZero}
                             />
@@ -84,7 +86,7 @@ export function ReminderCard({ customer }: { customer: Customer }) {
                                 type="number" 
                                 value={buffaloQuantity} 
                                 onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
-                                className="w-20 text-center h-10 text-base"
+                                className="w-20 text-center h-8 text-sm"
                                 placeholder='L'
                                 disabled={isZero}
                             />

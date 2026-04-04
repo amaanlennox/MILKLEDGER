@@ -28,14 +28,15 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
 
     useEffect(() => {
         const entry = getEntry(customer.id, dateString);
+        const milkTypes = customer.milkTypes || [];
         if (entry) {
             setCowQuantity(entry.cowQuantity ?? 0);
             setBuffaloQuantity(entry.buffaloQuantity ?? 0);
         } else {
-            setCowQuantity(customer.defaultCowQuantity ?? 0);
-            setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+            setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
         }
-    }, [dateString, customer.id, customer.defaultCowQuantity, customer.defaultBuffaloQuantity, getEntry]);
+    }, [dateString, customer.id, customer.defaultCowQuantity, customer.defaultBuffaloQuantity, getEntry, customer.milkTypes]);
 
     const handleSave = () => {
         addOrUpdateEntry({
@@ -57,17 +58,18 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
     const isZero = cowQuantity === 0 && buffaloQuantity === 0;
 
     const handleZeroCheck = (checked: boolean | 'indeterminate') => {
+        const milkTypes = customer.milkTypes || [];
         if (checked) {
             setCowQuantity(0);
             setBuffaloQuantity(0);
         } else {
             const entry = getEntry(customer.id, dateString);
             if (entry) {
-                setCowQuantity(entry.cowQuantity || customer.defaultCowQuantity || 0);
-                setBuffaloQuantity(entry.buffaloQuantity || customer.defaultBuffaloQuantity || 0);
+                setCowQuantity(entry.cowQuantity ?? 0);
+                setBuffaloQuantity(entry.buffaloQuantity ?? 0);
             } else {
-                setCowQuantity(customer.defaultCowQuantity ?? 0);
-                setBuffaloQuantity(customer.defaultBuffaloQuantity ?? 0);
+                setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
+                setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
             }
         }
     }
