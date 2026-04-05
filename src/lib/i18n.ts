@@ -2,7 +2,7 @@
 export const translations = {
   en: {
     appName: "Milk Diary",
-    home: "HOME",
+    home: "DASHBOARD",
     customers: "Customers",
     addCustomer: "Add Customer",
     editCustomer: "Edit Customer",
@@ -90,7 +90,7 @@ export const translations = {
   },
   hi: {
     appName: "दूध डायरी",
-    home: "होम",
+    home: "डैशबोर्ड",
     customers: "ग्राहक",
     addCustomer: "ग्राहक जोड़ें",
     editCustomer: "ग्राहक संपादित करें",
@@ -180,4 +180,5 @@ export const translations = {
 
 export type Language = keyof typeof translations;
 
+    
     
