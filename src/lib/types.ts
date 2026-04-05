@@ -18,7 +18,6 @@ export interface MilkEntry {
   cowRate: number;
   buffaloQuantity: number;
   buffaloRate: number;
-  total: number;
 }
 
 export interface Farmer {
@@ -39,5 +38,12 @@ export interface FarmerMilkEntry {
   cowRate: number;
   buffaloQuantity: number;
   buffaloRate: number;
-  total: number;
+}
+
+export interface FarmerPayment {
+  id: string;
+  farmerId: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  note?: string;
 }

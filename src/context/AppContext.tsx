@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { Customer, MilkEntry, Farmer, FarmerMilkEntry } from '@/lib/types';
+import { Customer, MilkEntry, Farmer, FarmerMilkEntry, FarmerPayment } from '@/lib/types';
 import { translations, Language } from '@/lib/i18n';
 import * as db from '@/lib/db';
 
@@ -11,18 +11,22 @@ interface AppContextType {
   entries: MilkEntry[];
   farmers: Farmer[];
   farmerEntries: FarmerMilkEntry[];
+  farmerPayments: FarmerPayment[];
   addCustomer: (customer: Omit<Customer, 'id'>) => void;
   updateCustomer: (customer: Customer) => void;
   deleteCustomer: (id: string) => void;
-  addOrUpdateEntry: (entry: Omit<MilkEntry, 'id' | 'total'>) => void;
+  addOrUpdateEntry: (entry: Omit<MilkEntry, 'id'>) => void;
   getEntry: (customerId: string, date: string) => MilkEntry | undefined;
   getCustomerById: (id: string) => Customer | undefined;
   addFarmer: (farmer: Omit<Farmer, 'id'>) => void;
   updateFarmer: (farmer: Farmer) => void;
   deleteFarmer: (id: string) => void;
-  addOrUpdateFarmerEntry: (entry: Omit<FarmerMilkEntry, 'id' | 'total'>) => void;
+  addOrUpdateFarmerEntry: (entry: Omit<FarmerMilkEntry, 'id'>) => void;
   getFarmerEntry: (farmerId: string, date: string) => FarmerMilkEntry | undefined;
   getFarmerById: (id: string) => Farmer | undefined;
+  addFarmerPayment: (payment: Omit<FarmerPayment, 'id'>) => void;
+  updateFarmerPayment: (payment: FarmerPayment) => void;
+  deleteFarmerPayment: (id: string) => void;
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: keyof typeof translations.en) => string;
@@ -39,6 +43,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [entries, setEntries] = useState<MilkEntry[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
   const [farmerEntries, setFarmerEntries] = useState<FarmerMilkEntry[]>([]);
+  const [farmerPayments, setFarmerPayments] = useState<FarmerPayment[]>([]);
   const [language, setLanguageState] = useState<Language>('en');
   const [inAppRemindersEnabled, setInAppRemindersEnabledState] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -51,6 +56,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           storedEntries, 
           storedFarmers,
           storedFarmerEntries,
+          storedFarmerPayments,
           storedLanguage, 
           storedRemindersEnabled
         ] = await Promise.all([
@@ -58,6 +64,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           db.get<MilkEntry[]>('entries'),
           db.get<Farmer[]>('farmers'),
           db.get<FarmerMilkEntry[]>('farmerEntries'),
+          db.get<FarmerPayment[]>('farmerPayments'),
           db.get<Language>('language'),
           db.get<boolean>('inAppRemindersEnabled')
         ]);
@@ -66,6 +73,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setEntries(storedEntries || []);
         setFarmers(storedFarmers || []);
         setFarmerEntries(storedFarmerEntries || []);
+        setFarmerPayments(storedFarmerPayments || []);
         setLanguageState(storedLanguage || 'en');
         setInAppRemindersEnabledState(storedRemindersEnabled ?? true);
         setIsDataLoaded(true);
@@ -78,6 +86,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => { if (isDataLoaded) db.set('entries', entries); }, [entries, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('farmers', farmers); }, [farmers, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('farmerEntries', farmerEntries); }, [farmerEntries, isDataLoaded]);
+  useEffect(() => { if (isDataLoaded) db.set('farmerPayments', farmerPayments); }, [farmerPayments, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('language', language); }, [language, isDataLoaded]);
   useEffect(() => { if (isDataLoaded) db.set('inAppRemindersEnabled', inAppRemindersEnabled); }, [inAppRemindersEnabled, isDataLoaded]);
 
@@ -95,18 +104,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setEntries(prev => prev.filter(e => e.customerId !== id));
   }, []);
 
-  const addOrUpdateEntry = useCallback((entryData: Omit<MilkEntry, 'id' | 'total'>) => {
+  const addOrUpdateEntry = useCallback((entryData: Omit<MilkEntry, 'id'>) => {
     setEntries(prevEntries => {
       const entryDate = entryData.date;
       const existingEntryIndex = prevEntries.findIndex(e => e.customerId === entryData.customerId && e.date === entryDate);
-      const total = (entryData.cowQuantity * entryData.cowRate) + (entryData.buffaloQuantity * entryData.buffaloRate);
       if (existingEntryIndex > -1) {
         const updatedEntries = [...prevEntries];
         const existingEntry = updatedEntries[existingEntryIndex];
-        updatedEntries[existingEntryIndex] = { ...existingEntry, ...entryData, total };
+        updatedEntries[existingEntryIndex] = { ...existingEntry, ...entryData };
         return updatedEntries;
       } else {
-        return [...prevEntries, { ...entryData, id: crypto.randomUUID(), total }];
+        return [...prevEntries, { ...entryData, id: crypto.randomUUID() }];
       }
     });
   }, []);
@@ -131,20 +139,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const deleteFarmer = useCallback((id: string) => {
     setFarmers(prev => prev.filter(f => f.id !== id));
     setFarmerEntries(prev => prev.filter(e => e.farmerId !== id));
+    setFarmerPayments(prev => prev.filter(p => p.farmerId !== id));
   }, []);
 
-  const addOrUpdateFarmerEntry = useCallback((entryData: Omit<FarmerMilkEntry, 'id' | 'total'>) => {
+  const addOrUpdateFarmerEntry = useCallback((entryData: Omit<FarmerMilkEntry, 'id'>) => {
     setFarmerEntries(prevEntries => {
       const entryDate = entryData.date;
       const existingEntryIndex = prevEntries.findIndex(e => e.farmerId === entryData.farmerId && e.date === entryDate);
-      const total = (entryData.cowQuantity * entryData.cowRate) + (entryData.buffaloQuantity * entryData.buffaloRate);
       if (existingEntryIndex > -1) {
         const updatedEntries = [...prevEntries];
         const existingEntry = updatedEntries[existingEntryIndex];
-        updatedEntries[existingEntryIndex] = { ...existingEntry, ...entryData, total };
+        updatedEntries[existingEntryIndex] = { ...existingEntry, ...entryData };
         return updatedEntries;
       } else {
-        return [...prevEntries, { ...entryData, id: crypto.randomUUID(), total }];
+        return [...prevEntries, { ...entryData, id: crypto.randomUUID() }];
       }
     });
   }, []);
@@ -157,6 +165,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return farmers.find(f => f.id === id);
   }, [farmers]);
 
+  const addFarmerPayment = useCallback((payment: Omit<FarmerPayment, 'id'>) => {
+    const newPayment = { ...payment, id: crypto.randomUUID() };
+    setFarmerPayments(prev => [...prev, newPayment]);
+  }, []);
+
+  const updateFarmerPayment = useCallback((updatedPayment: FarmerPayment) => {
+    setFarmerPayments(prev => prev.map(p => p.id === updatedPayment.id ? updatedPayment : p));
+  }, []);
+
+  const deleteFarmerPayment = useCallback((id: string) => {
+    setFarmerPayments(prev => prev.filter(p => p.id !== id));
+  }, []);
+
   const setLanguage = useCallback((lang: Language) => { setLanguageState(lang); }, []);
   const setInAppRemindersEnabled = useCallback((enabled: boolean) => { setInAppRemindersEnabledState(enabled); }, []);
 
@@ -165,7 +186,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [language]);
   
   const exportBackup = useCallback(() => {
-    const backupData = { customers, entries, farmers, farmerEntries, language, inAppRemindersEnabled };
+    const backupData = { customers, entries, farmers, farmerEntries, farmerPayments, language, inAppRemindersEnabled };
     const jsonString = JSON.stringify(backupData, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -176,22 +197,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }, [customers, entries, farmers, farmerEntries, language, inAppRemindersEnabled]);
+  }, [customers, entries, farmers, farmerEntries, farmerPayments, language, inAppRemindersEnabled]);
 
   const restoreBackup = useCallback((backupData: any): boolean => {
     try {
       if (backupData && Array.isArray(backupData.customers) && Array.isArray(backupData.entries)) {
-        setCustomers(backupData.customers);
-        setEntries(backupData.entries);
+        setCustomers(backupData.customers || []);
+        setEntries(backupData.entries || []);
         setFarmers(backupData.farmers || []);
         setFarmerEntries(backupData.farmerEntries || []);
+        setFarmerPayments(backupData.farmerPayments || []);
         setLanguageState((backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) ? backupData.language : 'en');
         setInAppRemindersEnabledState(backupData.inAppRemindersEnabled ?? true);
         
-        db.set('customers', backupData.customers);
-        db.set('entries', backupData.entries);
+        db.set('customers', backupData.customers || []);
+        db.set('entries', backupData.entries || []);
         db.set('farmers', backupData.farmers || []);
         db.set('farmerEntries', backupData.farmerEntries || []);
+        db.set('farmerPayments', backupData.farmerPayments || []);
         db.set('language', (backupData.language && (backupData.language === 'en' || backupData.language === 'hi')) ? backupData.language : 'en');
         db.set('inAppRemindersEnabled', backupData.inAppRemindersEnabled ?? true);
 
@@ -207,7 +230,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   if (!isDataLoaded) return null;
 
   return (
-    <AppContext.Provider value={{ customers, entries, farmers, farmerEntries, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, addFarmer, updateFarmer, deleteFarmer, addOrUpdateFarmerEntry, getFarmerEntry, getFarmerById, language, setLanguage, t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled }}>
+    <AppContext.Provider value={{ customers, entries, farmers, farmerEntries, farmerPayments, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, addFarmer, updateFarmer, deleteFarmer, addOrUpdateFarmerEntry, getFarmerEntry, getFarmerById, addFarmerPayment, updateFarmerPayment, deleteFarmerPayment, language, setLanguage, t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled }}>
       {children}
     </AppContext.Provider>
   );
