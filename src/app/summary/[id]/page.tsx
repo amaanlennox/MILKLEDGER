@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronLeft, Edit, FileDown, Download, Share2 } from "lucide-react";
+import { ChevronLeft, Edit, FileDown, Download, Share2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format, getMonth, getYear, setMonth, setYear, getDaysInMonth } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -206,6 +206,16 @@ export default function SummaryPage() {
         const filename = `${customer.name}_${format(selectedDate, 'LLLL_yyyy')}_bill.pdf`;
         return { blob, filename };
     };
+    
+    const handleViewClick = () => {
+        const data = generatePdf();
+        if (data) {
+            const { blob } = data;
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
+    };
 
     const handleExportClick = () => {
         const data = generatePdf();
@@ -288,10 +298,16 @@ export default function SummaryPage() {
                             {years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <Button onClick={handleExportClick} variant="default" className="h-11 text-base col-span-2 bg-primary hover:bg-primary/90">
-                        <FileDown className="mr-2 h-4 w-4" />
-                        {t('exportPDF')}
-                    </Button>
+                    <div className="col-span-2 grid grid-cols-2 gap-2">
+                        <Button onClick={handleViewClick} variant="outline" className="h-11 text-base">
+                            <Eye className="mr-2 h-4 w-4" />
+                            {t('viewPDF')}
+                        </Button>
+                        <Button onClick={handleExportClick} variant="default" className="h-11 text-base bg-primary hover:bg-primary/90">
+                            <FileDown className="mr-2 h-4 w-4" />
+                            {t('exportPDF')}
+                        </Button>
+                    </div>
                 </div>
             </div>
 
@@ -338,7 +354,7 @@ export default function SummaryPage() {
                                     <div className="space-y-1">
                                         <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
                                         <p className="font-bold text-lg">
-                                            Rs. {(((entry.cowQuantity || 0) * (entry.cowRate || 0)) + ((entry.buffaloQuantity || 0) * (entry.buffaloRate || 0))).toFixed(2)}
+                                            Rs. {((entry.cowQuantity * entry.cowRate) + (entry.buffaloQuantity * entry.buffaloRate)).toFixed(2)}
                                         </p>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
@@ -396,3 +412,5 @@ export default function SummaryPage() {
         </div>
     );
 }
+
+    

@@ -74,6 +74,7 @@ export const translations = {
     exportSuccess: "Data exported successfully.",
     dailyEntries: "Daily Entries",
     exportPDF: "Export PDF",
+    viewPDF: "View PDF",
     exportOptions: "Export Options",
     downloadPDF: "Download PDF",
     sharePDF: "Share PDF",
@@ -161,6 +162,7 @@ export const translations = {
     exportSuccess: "डेटा सफलतापूर्वक निर्यात किया गया।",
     dailyEntries: "दैनिक प्रविष्टियाँ",
     exportPDF: "पीडीएफ निर्यात करें",
+    viewPDF: "पीडीएफ देखें",
     exportOptions: "निर्यात विकल्प",
     downloadPDF: "पीडीएफ डाउनलोड करें",
     sharePDF: "पीडीएफ साझा करें",
@@ -177,3 +179,5 @@ export const translations = {
 };
 
 export type Language = keyof typeof translations;
+
+    
