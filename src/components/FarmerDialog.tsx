@@ -49,6 +49,8 @@ export function FarmerDialog({ open, onOpenChange, farmer }: FarmerDialogProps) 
     milkTypes: z.array(z.string()).refine(value => value.some(v => v), { message: t('milkTypeRequired') }),
     cowRate: z.coerce.number().min(0),
     buffaloRate: z.coerce.number().min(0),
+    defaultCowQuantity: z.coerce.number().min(0).optional(),
+    defaultBuffaloQuantity: z.coerce.number().min(0).optional(),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -58,6 +60,8 @@ export function FarmerDialog({ open, onOpenChange, farmer }: FarmerDialogProps) 
       milkTypes: ['cow'],
       cowRate: 0,
       buffaloRate: 0,
+      defaultCowQuantity: 1,
+      defaultBuffaloQuantity: 1,
     },
   });
 
@@ -69,6 +73,8 @@ export function FarmerDialog({ open, onOpenChange, farmer }: FarmerDialogProps) 
           milkTypes: farmer.milkTypes ?? ['cow'],
           cowRate: farmer.cowRate ?? 0,
           buffaloRate: farmer.buffaloRate ?? 0,
+          defaultCowQuantity: farmer.defaultCowQuantity ?? 1,
+          defaultBuffaloQuantity: farmer.defaultBuffaloQuantity ?? 1,
         });
       } else {
         form.reset({
@@ -76,6 +82,8 @@ export function FarmerDialog({ open, onOpenChange, farmer }: FarmerDialogProps) 
           milkTypes: ['cow'],
           cowRate: 40,
           buffaloRate: 50,
+          defaultCowQuantity: 1,
+          defaultBuffaloQuantity: 1,
         });
       }
     }
@@ -172,35 +180,65 @@ export function FarmerDialog({ open, onOpenChange, farmer }: FarmerDialogProps) 
                 />
 
             {(watchedMilkTypes || []).includes('cow') && (
-                <FormField
-                    control={form.control}
-                    name="cowRate"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{t('cowRatePerLitre')}</FormLabel>
-                        <FormControl>
-                            <Input type="number" step="0.01" placeholder="40" {...field} value={field.value ?? 0} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="cowRate"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('cowRatePerLitre')}</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.01" placeholder="40" {...field} value={field.value ?? 0} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="defaultCowQuantity"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('defaultCowQuantity')}</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.1" placeholder="1" {...field} value={field.value ?? 0}/>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
             )}
 
             {(watchedMilkTypes || []).includes('buffalo') && (
-                <FormField
-                    control={form.control}
-                    name="buffaloRate"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{t('buffaloRatePerLitre')}</FormLabel>
-                        <FormControl>
-                            <Input type="number" step="0.01" placeholder="50" {...field} value={field.value ?? 0} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="buffaloRate"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('buffaloRatePerLitre')}</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.01" placeholder="50" {...field} value={field.value ?? 0} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="defaultBuffaloQuantity"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('defaultBuffaloQuantity')}</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.1" placeholder="1" {...field} value={field.value ?? 0} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
             )}
 
             <DialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4">

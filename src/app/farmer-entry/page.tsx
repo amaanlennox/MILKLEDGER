@@ -29,14 +29,15 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
 
     useEffect(() => {
         const entry = getFarmerEntry(farmer.id, dateString);
+        const milkTypes = farmer.milkTypes || [];
         if (entry) {
             setCowQuantity(entry.cowQuantity ?? 0);
             setBuffaloQuantity(entry.buffaloQuantity ?? 0);
         } else {
-            setCowQuantity(0);
-            setBuffaloQuantity(0);
+            setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
         }
-    }, [dateString, farmer.id, getFarmerEntry]);
+    }, [dateString, farmer.id, getFarmerEntry, farmer.milkTypes, farmer.defaultCowQuantity, farmer.defaultBuffaloQuantity]);
 
     const handleSave = () => {
         addOrUpdateFarmerEntry({
@@ -58,6 +59,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
     const isZero = cowQuantity === 0 && buffaloQuantity === 0;
 
     const handleZeroCheck = (checked: boolean | 'indeterminate') => {
+        const milkTypes = farmer.milkTypes || [];
         if (checked) {
             setCowQuantity(0);
             setBuffaloQuantity(0);
@@ -67,8 +69,8 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                 setCowQuantity(entry.cowQuantity ?? 0);
                 setBuffaloQuantity(entry.buffaloQuantity ?? 0);
             } else {
-                setCowQuantity(0);
-                setBuffaloQuantity(0);
+                setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
+                setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
             }
         }
     }

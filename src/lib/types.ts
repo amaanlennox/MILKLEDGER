@@ -27,6 +27,8 @@ export interface Farmer {
   milkTypes: MilkType[];
   cowRate: number;
   buffaloRate: number;
+  defaultCowQuantity?: number;
+  defaultBuffaloQuantity?: number;
 }
 
 export interface FarmerMilkEntry {
