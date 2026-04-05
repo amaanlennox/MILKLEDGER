@@ -133,6 +133,8 @@ export const translations = {
     addTodaysProducts: "Add sales for other products.",
     priceRequired: "Price is required.",
     productEntry: "Product Entry",
+    pricePlaceholder: "Enter price",
+    selectCustomerForProduct: "Select a customer to add a product entry.",
   },
   hi: {
     appName: "MilkLedger",
@@ -270,6 +272,8 @@ export const translations = {
     addTodaysProducts: "अन्य उत्पादों के लिए बिक्री जोड़ें।",
     priceRequired: "मूल्य आवश्यक है।",
     productEntry: "उत्पाद प्रविष्टि",
+    pricePlaceholder: "मूल्य दर्ज करें",
+    selectCustomerForProduct: "उत्पाद प्रविष्टि जोड़ने के लिए एक ग्राहक का चयन करें।",
   },
 };
 

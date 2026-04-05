@@ -24,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/AppContext";
 import type { Customer, ProductType } from "@/lib/types";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -41,10 +41,11 @@ interface ProductEntryDialogProps {
 export function ProductEntryDialog({ open, onOpenChange, customer, productType }: ProductEntryDialogProps) {
   const { addOrUpdateProductEntry, t } = useAppContext();
   const { toast } = useToast();
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const formSchema = z.object({
     quantity: z.coerce.number().min(0.01, { message: t('quantityRequired') }),
-    price: z.coerce.number().min(0.01, { message: t('priceRequired') }),
+    price: z.number().min(0.01, { message: t('priceRequired') }),
     date: z.date(),
   });
 
@@ -52,7 +53,7 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
     resolver: zodResolver(formSchema),
     defaultValues: {
       quantity: 0.5,
-      price: 0,
+      price: undefined,
       date: new Date(),
     },
   });
@@ -61,7 +62,7 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
     if (open) {
       form.reset({
         quantity: 0.5,
-        price: 0,
+        price: undefined,
         date: new Date(),
       });
     }
@@ -109,7 +110,14 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
                 <FormItem>
                   <FormLabel>{t('totalPrice')}</FormLabel>
                   <FormControl>
-                    <Input type="number" step="0.01" {...field} />
+                    <Input 
+                      type="number" 
+                      step="0.01" 
+                      placeholder={t('pricePlaceholder')}
+                      {...field}
+                      value={field.value ?? ''}
+                      onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -122,7 +130,7 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>{t('date')}</FormLabel>
-                  <Popover>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -138,7 +146,13 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
                       <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                          field.onChange(date);
+                          setCalendarOpen(false);
+                        }}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1900-01-01")
+                        }
                         initialFocus
                       />
                     </PopoverContent>
