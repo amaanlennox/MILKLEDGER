@@ -86,7 +86,6 @@ export const translations = {
     pendingEntries: "Pending Entries",
     noPendingEntries: "All entries completed for today.",
     noEntryToday: "NO ENTRY TODAY",
-
     farmerEntries: "Farmer Entries",
     farmerManagement: "Farmer Management",
     addTodaysPurchase: "Add milk purchases for today.",
@@ -105,6 +104,8 @@ export const translations = {
     totalBuffaloMilkPurchase: "Total Buffalo Milk Purchase",
     milkPurchaseBill: "MILK PURCHASE BILL",
     farmer: "Farmer",
+    customerSaleEntry: "Customer Sale Entry",
+    farmerPurchaseEntry: "Farmer Purchase Entry",
   },
   hi: {
     appName: "दूध डायरी",
@@ -193,7 +194,6 @@ export const translations = {
     pendingEntries: "लंबित प्रविष्टियाँ",
     noPendingEntries: "आज के लिए सभी प्रविष्टियाँ पूरी हो गईं।",
     noEntryToday: "आज कोई प्रविष्टि नहीं",
-
     farmerEntries: "किसान प्रविष्टियाँ",
     farmerManagement: "किसान प्रबंधन",
     addTodaysPurchase: "आज की दूध खरीद प्रविष्टियाँ जोड़ें।",
@@ -214,6 +214,8 @@ export const translations = {
     totalBuffaloMilkPurchase: "कुल भैंस दूध खरीद",
     milkPurchaseBill: "दूध खरीद बिल",
     farmer: "किसान",
+    customerSaleEntry: "ग्राहक बिक्री प्रविष्टि",
+    farmerPurchaseEntry: "किसान खरीद प्रविष्टि",
   },
 };
 

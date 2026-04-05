@@ -2,12 +2,14 @@
 
 import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { User, Home } from "lucide-react";
+import { User, Home, Tractor } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 
 export default function SummaryListPage() {
-  const { customers, t } = useAppContext();
+  const { customers, farmers, t } = useAppContext();
 
   return (
     <div className="container mx-auto p-6">
@@ -20,43 +22,96 @@ export default function SummaryListPage() {
         </div>
       </div>
 
-      {customers.length === 0 ? (
-        <Card className="text-center py-16">
-          <CardHeader>
-            <div className="mx-auto bg-secondary rounded-full p-6 w-fit">
-              <User className="h-16 w-16 text-muted-foreground"/>
+      <Tabs defaultValue="customers" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="customers">{t('customers')}</TabsTrigger>
+            <TabsTrigger value="farmers">{t('farmers')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="customers" className="mt-4">
+          {customers.length === 0 ? (
+            <Card className="text-center py-16">
+              <CardHeader>
+                <div className="mx-auto bg-secondary rounded-full p-6 w-fit">
+                  <User className="h-16 w-16 text-muted-foreground"/>
+                </div>
+                <CardTitle className="mt-4 text-3xl">{t('noCustomers')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Link href="/customers">
+                  <Button size="lg">
+                    {t('addCustomer')}
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {customers.map((customer) => (
+                <Link key={customer.id} href={`/summary/${customer.id}`} className="block">
+                    <Card className="hover:bg-muted/50 transition-colors h-full">
+                        <CardHeader className="p-4">
+                            <CardTitle className="flex items-center justify-between">
+                              <div className="flex items-center gap-3 text-xl">
+                                <div className="bg-primary/20 p-3 rounded-full">
+                                    <User className="h-6 w-6 text-primary" />
+                                </div>
+                                {customer.name}
+                              </div>
+                              <Badge variant="outline" className="text-green-600 border-green-600">SALE</Badge>
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 pt-0">
+                            <Button className="w-full">{t('viewSummary')}</Button>
+                        </CardContent>
+                    </Card>
+                </Link>
+              ))}
             </div>
-            <CardTitle className="mt-4 text-3xl">{t('noCustomers')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Link href="/customers">
-              <Button size="lg">
-                {t('addCustomer')}
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4">
-          {customers.map((customer) => (
-            <Link key={customer.id} href={`/summary/${customer.id}`} className="block">
-                <Card className="hover:bg-muted/50 transition-colors h-full">
-                    <CardHeader className="p-4">
-                        <CardTitle className="flex items-center gap-3 text-xl">
-                        <div className="bg-primary/20 p-3 rounded-full">
-                            <User className="h-6 w-6 text-primary" />
-                        </div>
-                        {customer.name}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0">
-                        <Button className="w-full">{t('viewSummary')}</Button>
-                    </CardContent>
-                </Card>
-            </Link>
-          ))}
-        </div>
-      )}
+          )}
+        </TabsContent>
+        <TabsContent value="farmers" className="mt-4">
+          {farmers.length === 0 ? (
+            <Card className="text-center py-16">
+              <CardHeader>
+                <div className="mx-auto bg-secondary rounded-full p-6 w-fit">
+                  <Tractor className="h-16 w-16 text-muted-foreground"/>
+                </div>
+                <CardTitle className="mt-4 text-3xl">{t('noFarmers')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Link href="/farmers">
+                  <Button size="lg">
+                    {t('addFarmer')}
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {farmers.map((farmer) => (
+                <Link key={farmer.id} href={`/farmer-summary/${farmer.id}`} className="block">
+                    <Card className="hover:bg-muted/50 transition-colors h-full">
+                        <CardHeader className="p-4">
+                            <CardTitle className="flex items-center justify-between">
+                              <div className="flex items-center gap-3 text-xl">
+                                <div className="bg-primary/20 p-3 rounded-full">
+                                    <Tractor className="h-6 w-6 text-primary" />
+                                </div>
+                                {farmer.name}
+                              </div>
+                              <Badge variant="outline" className="text-orange-600 border-orange-600">PURCHASE</Badge>
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 pt-0">
+                            <Button className="w-full">{t('viewSummary')}</Button>
+                        </CardContent>
+                    </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -9,12 +9,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarIcon, CheckCircle, Home } from 'lucide-react';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
-import { Customer } from '@/lib/types';
+import { Customer, Farmer } from '@/lib/types';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
     const { getEntry, addOrUpdateEntry, t } = useAppContext();
@@ -135,8 +136,127 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
     )
 }
 
+function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
+    const { getFarmerEntry, addOrUpdateFarmerEntry, t } = useAppContext();
+    const { toast } = useToast();
+    const dateString = format(date, 'yyyy-MM-dd');
+
+    const [cowQuantity, setCowQuantity] = useState(0);
+    const [buffaloQuantity, setBuffaloQuantity] = useState(0);
+    
+    const existingEntry = getFarmerEntry(farmer.id, dateString);
+
+    useEffect(() => {
+        const entry = getFarmerEntry(farmer.id, dateString);
+        const milkTypes = farmer.milkTypes || [];
+        if (entry) {
+            setCowQuantity(entry.cowQuantity ?? 0);
+            setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+        } else {
+            setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
+        }
+    }, [dateString, farmer.id, getFarmerEntry, farmer.milkTypes, farmer.defaultCowQuantity, farmer.defaultBuffaloQuantity]);
+
+    const handleSave = () => {
+        addOrUpdateFarmerEntry({
+            farmerId: farmer.id,
+            date: dateString,
+            cowQuantity,
+            cowRate: farmer.cowRate || 0,
+            buffaloQuantity,
+            buffaloRate: farmer.buffaloRate || 0,
+        });
+        toast({
+            title: existingEntry ? t('update') : t('save'),
+            description: `Purchase entry for ${farmer.name} saved.`,
+        });
+    };
+
+    const total = (cowQuantity * (farmer.cowRate || 0)) + (buffaloQuantity * (farmer.buffaloRate || 0));
+    
+    const isZero = cowQuantity === 0 && buffaloQuantity === 0;
+
+    const handleZeroCheck = (checked: boolean | 'indeterminate') => {
+        const milkTypes = farmer.milkTypes || [];
+        if (checked) {
+            setCowQuantity(0);
+            setBuffaloQuantity(0);
+        } else {
+           const entry = getFarmerEntry(farmer.id, dateString);
+            if (entry) {
+                setCowQuantity(entry.cowQuantity ?? 0);
+                setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+            } else {
+                setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
+                setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
+            }
+        }
+    }
+
+    return (
+        <Card>
+            <CardHeader className="flex-row items-center justify-between p-4">
+                <CardTitle className="text-xl">{farmer.name}</CardTitle>
+                {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
+            </CardHeader>
+            <CardContent className="p-4 pt-0 space-y-3">
+                {(farmer.milkTypes || []).includes('cow') && (
+                    <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`cow-qty-${farmer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
+                        <div className="flex items-center gap-2">
+                            <span className="text-muted-foreground text-sm">₹{farmer.cowRate}/L</span>
+                            <Input 
+                                id={`cow-qty-${farmer.id}`}
+                                type="number" 
+                                value={cowQuantity} 
+                                onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
+                                className="h-12 w-24 text-lg text-center"
+                                placeholder='L'
+                                disabled={isZero}
+                            />
+                        </div>
+                    </div>
+                )}
+                {(farmer.milkTypes || []).includes('buffalo') && (
+                     <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`buffalo-qty-${farmer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
+                        <div className="flex items-center gap-2">
+                             <span className="text-muted-foreground text-sm">₹{farmer.buffaloRate}/L</span>
+                             <Input 
+                                id={`buffalo-qty-${farmer.id}`}
+                                type="number" 
+                                value={buffaloQuantity} 
+                                onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
+                                className="h-12 w-24 text-lg text-center"
+                                placeholder='L'
+                                disabled={isZero}
+                            />
+                        </div>
+                    </div>
+                )}
+                 <div className="flex items-center space-x-2 pt-2">
+                    <Checkbox id={`zero-check-${farmer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
+                    <Label htmlFor={`zero-check-${farmer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        {t('noMilk')}
+                    </Label>
+                </div>
+            </CardContent>
+            <CardFooter className="bg-muted/50 p-4 flex items-center justify-between">
+                 <div>
+                    <span className="text-sm text-muted-foreground">{t('amount')}: </span>
+                    <span className="font-bold text-xl">₹{total.toFixed(2)}</span>
+                </div>
+                <Button onClick={handleSave} size="default" variant={existingEntry ? 'secondary' : 'default'}>
+                    {existingEntry ? t('update') : t('save')}
+                </Button>
+            </CardFooter>
+        </Card>
+    )
+}
+
 function DailyEntryContent() {
-    const { customers, t } = useAppContext();
+    const { customers, farmers, t } = useAppContext();
     const searchParams = useSearchParams();
     const dateParam = searchParams.get('date');
     const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
@@ -178,25 +298,59 @@ function DailyEntryContent() {
                     </PopoverContent>
                 </Popover>
             </div>
-
-            {customers.length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {customers.map(customer => (
-                        <CustomerEntryCard key={`${customer.id}-${format(date, 'yyyy-MM-dd')}`} customer={customer} date={date} />
-                    ))}
-                </div>
-            ) : (
-                 <Card className="text-center py-16">
-                    <CardHeader>
-                        <CardTitle className="text-3xl">{t('noCustomers')}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <Link href="/customers">
-                        <Button size="lg">{t('addCustomer')}</Button>
-                        </Link>
-                    </CardContent>
-                </Card>
-            )}
+            
+            <Tabs defaultValue="customers" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="customers">{t('customers')}</TabsTrigger>
+                    <TabsTrigger value="farmers">{t('farmers')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="customers" className="mt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t('customerSaleEntry')}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4">
+                            {customers.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {customers.map(customer => (
+                                        <CustomerEntryCard key={`${customer.id}-${format(date, 'yyyy-MM-dd')}`} customer={customer} date={date} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-10">
+                                    <p className="text-muted-foreground mb-4">{t('noCustomers')}</p>
+                                    <Link href="/customers">
+                                    <Button size="lg">{t('addCustomer')}</Button>
+                                    </Link>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="farmers" className="mt-4">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>{t('farmerPurchaseEntry')}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4">
+                            {farmers.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {farmers.map(farmer => (
+                                        <FarmerPurchaseCard key={`${farmer.id}-${format(date, 'yyyy-MM-dd')}`} farmer={farmer} date={date} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-10">
+                                    <p className="text-muted-foreground mb-4">{t('noFarmers')}</p>
+                                    <Link href="/farmers">
+                                    <Button size="lg">{t('addFarmer')}</Button>
+                                    </Link>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }
