@@ -84,8 +84,9 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                 {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
             </CardHeader>
             <CardContent className="p-4 pt-0 space-y-3">
+                <div className='h-10 flex items-center'>
                 {(customer.milkTypes || []).includes('cow') && (
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 w-full">
                         <Label htmlFor={`cow-qty-${customer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
                         <div className="flex items-center gap-2">
                             <span className="text-muted-foreground text-sm">₹{customer.cowRate}/L</span>
@@ -101,8 +102,10 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                         </div>
                     </div>
                 )}
+                </div>
+                <div className='h-10 flex items-center'>
                 {(customer.milkTypes || []).includes('buffalo') && (
-                     <div className="flex items-center justify-between gap-2">
+                     <div className="flex items-center justify-between gap-2 w-full">
                         <Label htmlFor={`buffalo-qty-${customer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
                         <div className="flex items-center gap-2">
                              <span className="text-muted-foreground text-sm">₹{customer.buffaloRate}/L</span>
@@ -118,6 +121,7 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
                         </div>
                     </div>
                 )}
+                </div>
                  <div className="flex items-center space-x-2 pt-2">
                     <Checkbox id={`zero-check-${customer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
                     <Label htmlFor={`zero-check-${customer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -205,8 +209,9 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                     {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
                 </CardHeader>
                 <CardContent className="p-4 pt-0 space-y-3">
+                    <div className="h-10 flex items-center">
                     {(farmer.milkTypes || []).includes('cow') && (
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 w-full">
                             <Label htmlFor={`cow-qty-${farmer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
                             <div className="flex items-center gap-2">
                                 <span className="text-muted-foreground text-sm">₹{farmer.cowRate}/L</span>
@@ -222,8 +227,10 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                             </div>
                         </div>
                     )}
+                    </div>
+                    <div className="h-10 flex items-center">
                     {(farmer.milkTypes || []).includes('buffalo') && (
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 w-full">
                             <Label htmlFor={`buffalo-qty-${farmer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
                             <div className="flex items-center gap-2">
                                 <span className="text-muted-foreground text-sm">₹{farmer.buffaloRate}/L</span>
@@ -239,6 +246,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                             </div>
                         </div>
                     )}
+                    </div>
                     <div className="flex items-center justify-between pt-2">
                         <div className="flex items-center space-x-2">
                         <Checkbox id={`zero-check-${farmer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
@@ -247,7 +255,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                         </Label>
                         </div>
                         <Button variant="ghost" size="icon" onClick={() => setPaymentDialogOpen(true)}>
-                            <Wallet className="h-7 w-7 text-green-600" />
+                            <Wallet className="h-8 w-8 text-green-600" />
                             <span className="sr-only">{t('addPayment')}</span>
                         </Button>
                     </div>
