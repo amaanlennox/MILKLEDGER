@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    appName: "Milk Diary",
+    appName: "MilkLedger",
     home: "DASHBOARD",
     customers: "Customers",
     addCustomer: "Add Customer",
@@ -122,7 +122,7 @@ export const translations = {
     payments: "Payments",
   },
   hi: {
-    appName: "दूध डायरी",
+    appName: "MilkLedger",
     home: "डैशबोर्ड",
     customers: "ग्राहक",
     addCustomer: "ग्राहक जोड़ें",
