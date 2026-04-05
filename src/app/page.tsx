@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { BookUser, CalendarDays, Users, Settings, Tractor } from "lucide-react";
+import { BookUser, CalendarDays, Users, Settings, Tractor, Package } from "lucide-react";
 import { format } from "date-fns";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { ReminderCard } from "@/components/ReminderCard";
@@ -101,6 +101,18 @@ export default function Home() {
                  <div>
                     <h2 className="text-xl font-bold">{t('monthlySummary')}</h2>
                     <p className="text-muted-foreground text-sm">{t('viewMonthlyReports')}</p>
+                </div>
+            </div>
+          </Card>
+        </Link>
+
+        <Link href="/products" className="block">
+          <Card className="hover:bg-muted/50 transition-colors p-4">
+            <div className="flex items-center gap-4">
+                <Package className="h-10 w-10 text-primary" />
+                <div>
+                    <h2 className="text-xl font-bold">{t('products')}</h2>
+                    <p className="text-muted-foreground text-sm">{t('addTodaysProducts')}</p>
                 </div>
             </div>
           </Card>

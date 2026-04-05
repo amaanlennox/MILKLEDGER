@@ -47,3 +47,14 @@ export interface FarmerPayment {
   date: string; // YYYY-MM-DD
   note?: string;
 }
+
+export type ProductType = "paneer" | "ghee";
+
+export interface ProductEntry {
+  id: string;
+  customerId: string;
+  date: string; // YYYY-MM-DD
+  productType: ProductType;
+  quantity: number; // in kg
+  price: number; // total price
+}
