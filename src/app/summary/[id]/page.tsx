@@ -318,7 +318,7 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('cow') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="text-base font-semibold">{t('totalCowMilk')}</p>
+                                    <p className="text-base font-semibold text-foreground">{t('totalCowMilk')}</p>
                                     <p className="text-sm text-muted-foreground">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
@@ -327,7 +327,7 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="text-base font-semibold">{t('totalBuffaloMilk')}</p>
+                                    <p className="text-base font-semibold text-foreground">{t('totalBuffaloMilk')}</p>
                                     <p className="text-sm text-muted-foreground">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
@@ -359,12 +359,12 @@ export default function SummaryPage() {
                                         </p>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
-                                        <div className="flex flex-col items-end text-muted-foreground text-sm">
+                                        <div className="flex flex-col items-end">
                                             {(customer.milkTypes || []).includes('cow') && (entry.cowQuantity ?? 0) > 0 && (
-                                                <span>{t('cow')}: {(entry.cowQuantity || 0).toFixed(2)} L</span>
+                                                <div className="text-sm text-muted-foreground">{t('cow')}: <span className="font-bold text-base text-foreground">{(entry.cowQuantity || 0).toFixed(2)} L</span></div>
                                             )}
                                             {(customer.milkTypes || []).includes('buffalo') && (entry.buffaloQuantity ?? 0) > 0 && (
-                                                <span>{t('buffalo')}: {(entry.buffaloQuantity || 0).toFixed(2)} L</span>
+                                                <div className="text-sm text-muted-foreground">{t('buffalo')}: <span className="font-bold text-base text-foreground">{(entry.buffaloQuantity || 0).toFixed(2)} L</span></div>
                                             )}
                                             {(entry.cowQuantity || 0) === 0 && (entry.buffaloQuantity || 0) === 0 && (
                                                 <span className="text-xs font-normal text-muted-foreground">{t('noMilk')}</span>
