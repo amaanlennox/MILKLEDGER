@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
@@ -54,8 +55,8 @@ export default function SummaryPage() {
         const sortedEntries = filteredEntries.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
         const calculatedTotals = sortedEntries.reduce((acc, entry) => {
-            const cowQty = entry.cowQuantity || 0;
-            const buffaloQty = entry.buffaloQuantity || 0;
+            const cowQty = (customer.milkTypes.includes('cow') ? entry.cowQuantity : 0) || 0;
+            const buffaloQty = (customer.milkTypes.includes('buffalo') ? entry.buffaloQuantity : 0) || 0;
             
             acc.cowQuantity += cowQty;
             acc.buffaloQuantity += buffaloQty;
@@ -278,8 +279,8 @@ export default function SummaryPage() {
             </Link>
             <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold">{t('monthlySummary')}</h1>
-                    <p className="text-lg sm:text-xl text-muted-foreground">{customer.name}</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold">{customer.name}</h1>
+                    <p className="text-lg sm:text-xl text-muted-foreground">{t('monthlySummary')}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
                     <Select value={getMonth(selectedDate).toString()} onValueChange={handleMonthSelect}>
@@ -354,7 +355,7 @@ export default function SummaryPage() {
                                     <div className="space-y-1">
                                         <p className="font-semibold">{format(new Date(entry.date), 'dd/MM/yy')}</p>
                                         <p className="font-bold text-lg">
-                                            Rs. {((entry.cowQuantity * entry.cowRate) + (entry.buffaloQuantity * entry.buffaloRate)).toFixed(2)}
+                                            Rs. {((entry.cowQuantity || 0) * (entry.cowRate || 0) + (entry.buffaloQuantity || 0) * (entry.buffaloRate || 0)).toFixed(2)}
                                         </p>
                                     </div>
                                     <div className="text-right flex items-center gap-1 sm:gap-2">
@@ -412,5 +413,6 @@ export default function SummaryPage() {
         </div>
     );
 }
+    
 
     
