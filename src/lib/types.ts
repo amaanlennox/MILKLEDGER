@@ -11,8 +11,27 @@ export interface Customer {
 }
 
 export interface MilkEntry {
-  id: string;
+  id:string;
   customerId: string;
+  date: string; // YYYY-MM-DD
+  cowQuantity: number;
+  cowRate: number;
+  buffaloQuantity: number;
+  buffaloRate: number;
+  total: number;
+}
+
+export interface Farmer {
+  id: string;
+  name: string;
+  milkTypes: MilkType[];
+  cowRate: number;
+  buffaloRate: number;
+}
+
+export interface FarmerMilkEntry {
+  id: string;
+  farmerId: string;
   date: string; // YYYY-MM-DD
   cowQuantity: number;
   cowRate: number;

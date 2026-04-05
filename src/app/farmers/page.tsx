@@ -1,0 +1,124 @@
+
+"use client";
+
+import { useState } from "react";
+import { useAppContext } from "@/context/AppContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Plus, MoreVertical, Edit, Trash2, Home } from "lucide-react";
+import { FarmerDialog } from "@/components/FarmerDialog";
+import type { Farmer } from "@/lib/types";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import Link from "next/link";
+
+export default function FarmersPage() {
+  const { farmers, deleteFarmer, t } = useAppContext();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedFarmer, setSelectedFarmer] = useState<Farmer | null>(null);
+
+  const handleAdd = () => {
+    setSelectedFarmer(null);
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (farmer: Farmer) => {
+    setSelectedFarmer(farmer);
+    setDialogOpen(true);
+  };
+  
+  return (
+    <div className="container mx-auto p-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <Link href="/" className="text-base text-muted-foreground hover:text-primary flex items-center gap-2 mb-2">
+            <Home className="w-5 h-5"/> {t('backToHome')}
+          </Link>
+          <h1 className="text-3xl sm:text-4xl font-bold">{t('farmerManagement')}</h1>
+        </div>
+        <Button onClick={handleAdd} size="lg">
+          <Plus className="mr-2 h-6 w-6" />
+          {t('addFarmer')}
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-3xl">{t('farmers')}</CardTitle>
+          <CardDescription className="text-base">
+            {t('manageYourFarmers')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {farmers.map((farmer) => (
+              <div key={farmer.id} className="flex items-center justify-between p-4 rounded-lg border">
+                <div>
+                  <p className="font-semibold text-lg">{farmer.name}</p>
+                  <p className="text-base text-muted-foreground capitalize">
+                    {(farmer.milkTypes || []).map(t).join(', ')}
+                  </p>
+                </div>
+                <AlertDialog>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="h-6 w-6" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleEdit(farmer)} className="text-base p-3">
+                        <Edit className="mr-3 h-5 w-5" />
+                        <span>{t('editFarmer')}</span>
+                      </DropdownMenuItem>
+                      <AlertDialogTrigger asChild>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive text-base p-3">
+                          <Trash2 className="mr-3 h-5 w-5" />
+                          <span>{t('deleteFarmer')}</span>
+                        </DropdownMenuItem>
+                      </AlertDialogTrigger>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>{t('areYouSure')}</AlertDialogTitle>
+                      <AlertDialogDescription>{t('deleteConfirmation')}</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => deleteFarmer(farmer.id)} className="bg-destructive hover:bg-destructive/90">
+                        {t('delete')}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            ))}
+             {farmers.length === 0 && <p className="text-muted-foreground text-center p-10 text-lg">{t('noFarmers')}</p>}
+          </div>
+        </CardContent>
+      </Card>
+
+      <FarmerDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        farmer={selectedFarmer}
+      />
+    </div>
+  );
+}

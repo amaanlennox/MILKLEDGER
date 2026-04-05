@@ -1,4 +1,3 @@
-
 export const translations = {
   en: {
     appName: "Milk Diary",
@@ -87,6 +86,25 @@ export const translations = {
     pendingEntries: "Pending Entries",
     noPendingEntries: "All entries completed for today.",
     noEntryToday: "NO ENTRY TODAY",
+
+    farmerEntries: "Farmer Entries",
+    farmerManagement: "Farmer Management",
+    addTodaysPurchase: "Add milk purchases for today.",
+    manageYourFarmers: "Add, edit, and manage farmers.",
+    farmers: "Farmers",
+    addFarmer: "Add Farmer",
+    editFarmer: "Edit Farmer",
+    deleteFarmer: "Delete Farmer",
+    farmerName: "Farmer Name",
+    noFarmers: "No farmers yet. Add one to get started!",
+    farmerRequired: "Farmer name is required",
+    purchaseEntry: "Purchase Entry",
+    purchaseSummary: "Purchase Summary",
+    backToFarmerSummary: "Back to Farmer Summaries",
+    totalCowMilkPurchase: "Total Cow Milk Purchase",
+    totalBuffaloMilkPurchase: "Total Buffalo Milk Purchase",
+    milkPurchaseBill: "MILK PURCHASE BILL",
+    farmer: "Farmer",
   },
   hi: {
     appName: "दूध डायरी",
@@ -175,10 +193,28 @@ export const translations = {
     pendingEntries: "लंबित प्रविष्टियाँ",
     noPendingEntries: "आज के लिए सभी प्रविष्टियाँ पूरी हो गईं।",
     noEntryToday: "आज कोई प्रविष्टि नहीं",
+
+    farmerEntries: "किसान प्रविष्टियाँ",
+    farmerManagement: "किसान प्रबंधन",
+    addTodaysPurchase: "आज की दूध खरीद प्रविष्टियाँ जोड़ें।",
+    manageYourFarmers: "किसानों को जोड़ें, संपादित करें और प्रबंधित करें।",
+    farmers: "किसान",
+    addFarmer: "किसान जोड़ें",
+    editFarmer: "किसान संपादित करें",
+    deleteFarmer: "किसान हटाएं",
+    farmerName: "किसान का नाम",
+    noFarmers: "अभी तक कोई किसान नहीं है। शुरू करने के लिए एक जोड़ें!",
+    farmerRequired: "किसान का नाम आवश्यक है",
+    cowRate: "गाय का दूध दर",
+    buffaloRate: "भैंस का दूध दर",
+    purchaseEntry: "खरीद प्रविष्टि",
+    purchaseSummary: "खरीद सारांश",
+    backToFarmerSummary: "किसान सारांश पर वापस जाएं",
+    totalCowMilkPurchase: "कुल गाय दूध खरीद",
+    totalBuffaloMilkPurchase: "कुल भैंस दूध खरीद",
+    milkPurchaseBill: "दूध खरीद बिल",
+    farmer: "किसान",
   },
 };
 
 export type Language = keyof typeof translations;
-
-    
-    
