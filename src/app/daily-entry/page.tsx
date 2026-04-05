@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense, useCallback } from 'react';
@@ -32,8 +33,8 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
         const entry = getEntry(customer.id, dateString);
         const milkTypes = customer.milkTypes || [];
         if (entry) {
-            setCowQuantity(entry.cowQuantity ?? 0);
-            setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+            setCowQuantity(milkTypes.includes('cow') ? (entry.cowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (entry.buffaloQuantity ?? 0) : 0);
         } else {
             setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
             setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
@@ -67,8 +68,8 @@ function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date 
         } else {
             const entry = getEntry(customer.id, dateString);
             if (entry) {
-                setCowQuantity(entry.cowQuantity ?? 0);
-                setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+                setCowQuantity(milkTypes.includes('cow') ? (entry.cowQuantity ?? 0) : 0);
+                setBuffaloQuantity(milkTypes.includes('buffalo') ? (entry.buffaloQuantity ?? 0) : 0);
             } else {
                 setCowQuantity(milkTypes.includes('cow') ? (customer.defaultCowQuantity ?? 0) : 0);
                 setBuffaloQuantity(milkTypes.includes('buffalo') ? (customer.defaultBuffaloQuantity ?? 0) : 0);
@@ -152,8 +153,8 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
         const entry = getFarmerEntry(farmer.id, dateString);
         const milkTypes = farmer.milkTypes || [];
         if (entry) {
-            setCowQuantity(entry.cowQuantity ?? 0);
-            setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+            setCowQuantity(milkTypes.includes('cow') ? (entry.cowQuantity ?? 0) : 0);
+            setBuffaloQuantity(milkTypes.includes('buffalo') ? (entry.buffaloQuantity ?? 0) : 0);
         } else {
             setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
             setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
@@ -187,8 +188,8 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
         } else {
            const entry = getFarmerEntry(farmer.id, dateString);
             if (entry) {
-                setCowQuantity(entry.cowQuantity ?? 0);
-                setBuffaloQuantity(entry.buffaloQuantity ?? 0);
+                setCowQuantity(milkTypes.includes('cow') ? (entry.cowQuantity ?? 0) : 0);
+                setBuffaloQuantity(milkTypes.includes('buffalo') ? (entry.buffaloQuantity ?? 0) : 0);
             } else {
                 setCowQuantity(milkTypes.includes('cow') ? (farmer.defaultCowQuantity ?? 0) : 0);
                 setBuffaloQuantity(milkTypes.includes('buffalo') ? (farmer.defaultBuffaloQuantity ?? 0) : 0);
@@ -246,7 +247,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                         </Label>
                         </div>
                         <Button variant="ghost" size="icon" onClick={() => setPaymentDialogOpen(true)}>
-                            <Wallet className="h-6 w-6 text-green-600" />
+                            <Wallet className="h-7 w-7 text-green-600" />
                             <span className="sr-only">{t('addPayment')}</span>
                         </Button>
                     </div>
@@ -378,3 +379,5 @@ export default function DailyEntryPage() {
         </Suspense>
     )
 }
+
+    
