@@ -318,8 +318,8 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('cow') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="text-sm text-muted-foreground">{t('totalCowMilk')}</p>
-                                    <p className="font-semibold">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
+                                    <p className="text-base font-semibold">{t('totalCowMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">Rs. {totals.cowTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.cowQuantity.toFixed(2)} L</p>
                             </div>
@@ -327,8 +327,8 @@ export default function SummaryPage() {
                         {(customer.milkTypes || []).includes('buffalo') && (
                             <div className="flex justify-between items-baseline">
                                 <div>
-                                    <p className="text-sm text-muted-foreground">{t('totalBuffaloMilk')}</p>
-                                    <p className="font-semibold">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
+                                    <p className="text-base font-semibold">{t('totalBuffaloMilk')}</p>
+                                    <p className="text-sm text-muted-foreground">Rs. {totals.buffaloTotalAmount.toFixed(2)}</p>
                                 </div>
                                 <p className="font-bold text-lg">{totals.buffaloQuantity.toFixed(2)} L</p>
                             </div>
