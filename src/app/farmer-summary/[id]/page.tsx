@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronLeft, Edit, FileDown, Download, Share2, Eye, Plus, Wallet, Trash2, Milk } from "lucide-react";
+import { ChevronLeft, Edit, FileDown, Download, Share2, Eye, Wallet, Trash2, Milk } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format, getMonth, getYear, setMonth, setYear, getDaysInMonth } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -96,11 +96,6 @@ export default function FarmerSummaryPage() {
             totals: { ...milkTotals, milkTotalAmount, paymentTotalAmount, finalPayableAmount } 
         };
     }, [farmerEntries, farmerPayments, id, selectedDate, farmer]);
-
-    const handleAddPayment = () => {
-        setSelectedPayment(null);
-        setPaymentDialogOpen(true);
-    };
 
     const handleEditPayment = (payment: FarmerPayment) => {
         setSelectedPayment(payment);
@@ -288,7 +283,6 @@ export default function FarmerSummaryPage() {
                                 <SelectContent>{years.map(y => <SelectItem key={y} value={y.toString()} className="text-base">{y}</SelectItem>)}</SelectContent>
                             </Select>
                         </div>
-                        <Button onClick={handleAddPayment} variant="outline" className="w-full h-11 text-base"><Plus className="mr-2 h-4 w-4" />{t('addPayment')}</Button>
                          <div className="grid grid-cols-2 gap-2">
                             <Button onClick={handleViewClick} variant="outline" className="h-11 text-base"><Eye className="mr-2 h-4 w-4" />{t('viewPDF')}</Button>
                             <Button onClick={handleExportClick} variant="default" className="h-11 text-base bg-primary hover:bg-primary/90"><FileDown className="mr-2 h-4 w-4" />{t('exportPDF')}</Button>

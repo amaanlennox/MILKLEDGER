@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, CheckCircle, Home } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle, Home, Wallet } from 'lucide-react';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Customer, Farmer } from '@/lib/types';
@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FarmerPaymentDialog } from '@/components/FarmerPaymentDialog';
 
 function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
     const { getEntry, addOrUpdateEntry, t } = useAppContext();
@@ -143,6 +144,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
 
     const [cowQuantity, setCowQuantity] = useState(0);
     const [buffaloQuantity, setBuffaloQuantity] = useState(0);
+    const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
     
     const existingEntry = getFarmerEntry(farmer.id, dateString);
 
@@ -195,63 +197,77 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
     }
 
     return (
-        <Card>
-            <CardHeader className="flex-row items-center justify-between p-4">
-                <CardTitle className="text-xl">{farmer.name}</CardTitle>
-                {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
-            </CardHeader>
-            <CardContent className="p-4 pt-0 space-y-3">
-                {(farmer.milkTypes || []).includes('cow') && (
-                    <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`cow-qty-${farmer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
-                        <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground text-sm">₹{farmer.cowRate}/L</span>
-                            <Input 
-                                id={`cow-qty-${farmer.id}`}
-                                type="number" 
-                                value={cowQuantity} 
-                                onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
-                                className="h-12 w-24 text-lg text-center"
-                                placeholder='L'
-                                disabled={isZero}
-                            />
+        <>
+            <Card>
+                <CardHeader className="flex-row items-center justify-between p-4">
+                    <CardTitle className="text-xl">{farmer.name}</CardTitle>
+                    {existingEntry && <CheckCircle className="h-6 w-6 text-green-500" />}
+                </CardHeader>
+                <CardContent className="p-4 pt-0 space-y-3">
+                    {(farmer.milkTypes || []).includes('cow') && (
+                        <div className="flex items-center justify-between gap-2">
+                            <Label htmlFor={`cow-qty-${farmer.id}`} className="text-base font-medium">{t('cowMilk')}</Label>
+                            <div className="flex items-center gap-2">
+                                <span className="text-muted-foreground text-sm">₹{farmer.cowRate}/L</span>
+                                <Input 
+                                    id={`cow-qty-${farmer.id}`}
+                                    type="number" 
+                                    value={cowQuantity} 
+                                    onChange={(e) => setCowQuantity(parseFloat(e.target.value) || 0)} 
+                                    className="h-12 w-24 text-lg text-center"
+                                    placeholder='L'
+                                    disabled={isZero}
+                                />
+                            </div>
                         </div>
-                    </div>
-                )}
-                {(farmer.milkTypes || []).includes('buffalo') && (
-                     <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor={`buffalo-qty-${farmer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
-                        <div className="flex items-center gap-2">
-                             <span className="text-muted-foreground text-sm">₹{farmer.buffaloRate}/L</span>
-                             <Input 
-                                id={`buffalo-qty-${farmer.id}`}
-                                type="number" 
-                                value={buffaloQuantity} 
-                                onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
-                                className="h-12 w-24 text-lg text-center"
-                                placeholder='L'
-                                disabled={isZero}
-                            />
+                    )}
+                    {(farmer.milkTypes || []).includes('buffalo') && (
+                        <div className="flex items-center justify-between gap-2">
+                            <Label htmlFor={`buffalo-qty-${farmer.id}`} className="text-base font-medium">{t('buffaloMilk')}</Label>
+                            <div className="flex items-center gap-2">
+                                <span className="text-muted-foreground text-sm">₹{farmer.buffaloRate}/L</span>
+                                <Input 
+                                    id={`buffalo-qty-${farmer.id}`}
+                                    type="number" 
+                                    value={buffaloQuantity} 
+                                    onChange={(e) => setBuffaloQuantity(parseFloat(e.target.value) || 0)} 
+                                    className="h-12 w-24 text-lg text-center"
+                                    placeholder='L'
+                                    disabled={isZero}
+                                />
+                            </div>
                         </div>
+                    )}
+                    <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center space-x-2">
+                        <Checkbox id={`zero-check-${farmer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
+                        <Label htmlFor={`zero-check-${farmer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                            {t('noMilk')}
+                        </Label>
+                        </div>
+                        <Button variant="ghost" size="icon" onClick={() => setPaymentDialogOpen(true)}>
+                            <Wallet className="h-6 w-6 text-green-600" />
+                            <span className="sr-only">{t('addPayment')}</span>
+                        </Button>
                     </div>
-                )}
-                 <div className="flex items-center space-x-2 pt-2">
-                    <Checkbox id={`zero-check-${farmer.id}`} checked={isZero} onCheckedChange={handleZeroCheck} />
-                    <Label htmlFor={`zero-check-${farmer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                        {t('noMilk')}
-                    </Label>
-                </div>
-            </CardContent>
-            <CardFooter className="bg-muted/50 p-4 flex items-center justify-between">
-                 <div>
-                    <span className="text-sm text-muted-foreground">{t('amount')}: </span>
-                    <span className="font-bold text-xl">₹{total.toFixed(2)}</span>
-                </div>
-                <Button onClick={handleSave} size="default" variant={existingEntry ? 'secondary' : 'default'}>
-                    {existingEntry ? t('update') : t('save')}
-                </Button>
-            </CardFooter>
-        </Card>
+                </CardContent>
+                <CardFooter className="bg-muted/50 p-4 flex items-center justify-between">
+                    <div>
+                        <span className="text-sm text-muted-foreground">{t('amount')}: </span>
+                        <span className="font-bold text-xl">₹{total.toFixed(2)}</span>
+                    </div>
+                    <Button onClick={handleSave} size="default" variant={existingEntry ? 'secondary' : 'default'}>
+                        {existingEntry ? t('update') : t('save')}
+                    </Button>
+                </CardFooter>
+            </Card>
+            <FarmerPaymentDialog
+                open={paymentDialogOpen}
+                onOpenChange={setPaymentDialogOpen}
+                payment={null}
+                farmerId={farmer.id}
+            />
+        </>
     )
 }
 
