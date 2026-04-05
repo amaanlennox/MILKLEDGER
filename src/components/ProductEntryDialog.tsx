@@ -142,13 +142,15 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
+                    <PopoverContent className="w-auto p-0 z-[60]" align="start">
                       <Calendar
                         mode="single"
                         selected={field.value}
                         onSelect={(date) => {
-                          field.onChange(date);
-                          setCalendarOpen(false);
+                          if(date) {
+                            field.onChange(date);
+                            setCalendarOpen(false);
+                          }
                         }}
                         disabled={(date) =>
                           date > new Date() || date < new Date("1900-01-01")
