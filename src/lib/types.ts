@@ -58,3 +58,13 @@ export interface ProductEntry {
   quantity: number; // in kg
   price: number; // total price
 }
+
+export interface LeftoverSale {
+  id: string;
+  milkType: MilkType;
+  quantity: number;
+  rate: number;
+  total: number;
+  buyer: string;
+  date: string; // YYYY-MM-DD
+}

@@ -4,30 +4,33 @@ import { useMemo } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { ShoppingCart, ArrowUp, IndianRupee, TrendingUp, Package, ArrowDown } from 'lucide-react';
+import { ShoppingCart, ArrowUp, IndianRupee, TrendingUp, Package, ArrowDown, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function DailySummary({ date, title }: { date: Date, title?: string }) {
-    const { entries, farmerEntries, productEntries, t } = useAppContext();
+    const { entries, farmerEntries, productEntries, leftoverSales, t } = useAppContext();
     const dateString = format(date, 'yyyy-MM-dd');
 
     const summary = useMemo(() => {
         const customerEntriesForDate = entries.filter(e => e.date === dateString);
         const farmerEntriesForDate = farmerEntries.filter(e => e.date === dateString);
         const productEntriesForDate = productEntries.filter(e => e.date === dateString);
+        const leftoverSaleEntriesForDate = leftoverSales.filter(e => e.date === dateString);
 
         const milkPurchased = farmerEntriesForDate.reduce((sum, e) => sum + (e.cowQuantity || 0) + (e.buffaloQuantity || 0), 0);
         const milkSold = customerEntriesForDate.reduce((sum, e) => sum + (e.cowQuantity || 0) + (e.buffaloQuantity || 0), 0);
         
         const milkSaleAmount = customerEntriesForDate.reduce((sum, e) => sum + (e.cowQuantity * e.cowRate) + (e.buffaloQuantity * e.buffaloRate), 0);
         const productSaleAmount = productEntriesForDate.reduce((sum, e) => sum + e.price, 0);
-        const revenue = milkSaleAmount + productSaleAmount;
+        const leftoverSaleAmount = leftoverSaleEntriesForDate.reduce((sum, e) => sum + e.total, 0);
+        
+        const revenue = milkSaleAmount + productSaleAmount + leftoverSaleAmount;
 
         const purchaseCost = farmerEntriesForDate.reduce((sum, e) => sum + (e.cowQuantity * e.cowRate) + (e.buffaloQuantity * e.buffaloRate), 0);
         const profit = revenue - purchaseCost;
 
-        return { milkPurchased, milkSold, revenue, purchaseCost, profit, productSaleAmount };
-    }, [dateString, entries, farmerEntries, productEntries]);
+        return { milkPurchased, milkSold, revenue, purchaseCost, profit, productSaleAmount, leftoverSaleAmount };
+    }, [dateString, entries, farmerEntries, productEntries, leftoverSales]);
 
     const summaryItems = [
         { 
@@ -43,6 +46,18 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
         },
         { 
+            title: t('productsSold'), 
+            value: `₹${summary.productSaleAmount.toFixed(2)}`, 
+            icon: Package,
+            color: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300'
+        },
+        { 
+            title: t('leftoverSold'), 
+            value: `₹${summary.leftoverSaleAmount.toFixed(2)}`, 
+            icon: Zap,
+            color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300'
+        },
+        { 
             title: t('todaysRevenue'), 
             value: `₹${summary.revenue.toFixed(2)}`, 
             icon: IndianRupee,
@@ -53,12 +68,6 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             value: `₹${summary.purchaseCost.toFixed(2)}`, 
             icon: ArrowDown,
             color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
-        },
-        { 
-            title: t('productsSold'), 
-            value: `₹${summary.productSaleAmount.toFixed(2)}`, 
-            icon: Package,
-            color: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300'
         },
         { 
             title: t('todaysProfit'), 

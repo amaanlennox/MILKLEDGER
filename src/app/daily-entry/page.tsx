@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, CheckCircle, Home, Wallet } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle, Home, Wallet, Zap } from 'lucide-react';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Customer, Farmer } from '@/lib/types';
@@ -18,6 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FarmerPaymentDialog } from '@/components/FarmerPaymentDialog';
+import { LeftoverSaleDialog } from '@/components/LeftoverSaleDialog';
 
 function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
     const { getEntry, addOrUpdateEntry, t } = useAppContext();
@@ -286,6 +287,7 @@ function DailyEntryContent() {
     const dateParam = searchParams.get('date');
     const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
     const [calendarOpen, setCalendarOpen] = useState(false);
+    const [leftoverDialogOpen, setLeftoverDialogOpen] = useState(false);
 
     const handleDateSelect = (d: Date | undefined) => {
         if (d) {
@@ -303,25 +305,31 @@ function DailyEntryContent() {
                     </Link>
                     <h1 className="text-3xl font-bold">{t('dailyEntry')}</h1>
                 </div>
-                <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant={"outline"}
-                            className="w-full sm:w-[280px] justify-start text-left font-normal h-12 text-base"
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {format(date, "PPP")}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                        <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={handleDateSelect}
-                            initialFocus
-                        />
-                    </PopoverContent>
-                </Popover>
+                <div className='flex gap-2 items-center'>
+                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant={"outline"}
+                                className="w-full sm:w-[240px] justify-start text-left font-normal h-12 text-base"
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {format(date, "PPP")}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={date}
+                                onSelect={handleDateSelect}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                    <Button variant="outline" size="icon" className="h-12 w-12" onClick={() => setLeftoverDialogOpen(true)}>
+                        <Zap className="h-6 w-6" />
+                        <span className="sr-only">{t('addLeftoverSale')}</span>
+                    </Button>
+                </div>
             </div>
             
             <Tabs defaultValue="customers" className="w-full">
@@ -376,6 +384,7 @@ function DailyEntryContent() {
                     </Card>
                 </TabsContent>
             </Tabs>
+            <LeftoverSaleDialog open={leftoverDialogOpen} onOpenChange={setLeftoverDialogOpen} />
         </div>
     )
 }
@@ -387,5 +396,3 @@ export default function DailyEntryPage() {
         </Suspense>
     )
 }
-
-    
