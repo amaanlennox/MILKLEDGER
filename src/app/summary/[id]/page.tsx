@@ -124,50 +124,22 @@ export default function SummaryPage() {
         const milkEntriesForMonth = monthlyTimeline.filter(item => item.type === 'milk').map(item => item.data);
         if (milkEntriesForMonth.length > 0) {
             autoTable(doc, {
-                head: [[t('date'), `${t('cow')} (L)`, `${t('buffalo')} (L)`, `${t('amount')} (Rs.)`]],
-                body: milkEntriesForMonth.map(entry => {
-                    const dailyTotal = ((entry.cowQuantity || 0) * (entry.cowRate || 0)) + ((entry.buffaloQuantity || 0) * (entry.buffaloRate || 0));
-                    return [
-                        format(new Date(entry.date), 'dd MMM'),
-                        (entry.cowQuantity > 0) ? entry.cowQuantity.toFixed(2) : '-',
-                        (entry.buffaloQuantity > 0) ? entry.buffaloQuantity.toFixed(2) : '-',
-                        (dailyTotal > 0) ? `Rs. ${dailyTotal.toFixed(2)}` : '-'
-                    ];
-                }),
-                startY: cursorY,
-                theme: 'grid',
-                styles: { fontSize: 8, cellPadding: 1.5, overflow: 'linebreak' },
-                headStyles: { fillColor: '#fafafa', textColor: '#000', fontStyle: 'bold', halign: 'center' },
-                columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
-                margin: { left: margin, right: margin }
-            });
-            cursorY = (doc as any).lastAutoTable.finalY + 7;
-        }
-
-        const productEntriesForMonth = monthlyTimeline.filter(item => item.type === 'product').map(item => item.data);
-        if (productEntriesForMonth.length > 0) {
-            doc.setFontSize(10);
-            doc.setFont('helvetica', 'bold');
-            doc.text(t('productsSummary'), margin, cursorY);
-            cursorY += 5;
-            autoTable(doc, {
-                head: [[t('date'), t('productType'), `${t('quantityInKg')}`, `${t('totalPrice')} (Rs.)`]],
-                body: productEntriesForMonth.map(entry => [
+                head: [[t('date'), `${t('cow')} (L)`, `${t('buffalo')} (L)`]],
+                body: milkEntriesForMonth.map(entry => [
                     format(new Date(entry.date), 'dd MMM'),
-                    t(entry.productType as 'paneer' | 'ghee'),
-                    entry.quantity.toFixed(2),
-                    `Rs. ${entry.price.toFixed(2)}`
+                    (entry.cowQuantity > 0) ? entry.cowQuantity.toFixed(2) : '-',
+                    (entry.buffaloQuantity > 0) ? entry.buffaloQuantity.toFixed(2) : '-',
                 ]),
                 startY: cursorY,
                 theme: 'grid',
                 styles: { fontSize: 8, cellPadding: 1.5, overflow: 'linebreak' },
                 headStyles: { fillColor: '#fafafa', textColor: '#000', fontStyle: 'bold', halign: 'center' },
-                columnStyles: { 0: { halign: 'left' }, 1: { halign: 'center' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+                columnStyles: { 0: { halign: 'left' }, 1: { halign: 'right' }, 2: { halign: 'right' } },
                 margin: { left: margin, right: margin }
             });
             cursorY = (doc as any).lastAutoTable.finalY + 7;
         }
-        
+
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         doc.text(t('calculation'), margin, cursorY);
@@ -177,13 +149,15 @@ export default function SummaryPage() {
         doc.setFont('helvetica', 'normal');
 
         if (totals.cowQuantity > 0) {
-            doc.text(`${t('totalCowMilk')}: ${totals.cowQuantity.toFixed(2)} L`, margin, cursorY);
+            const cowCalcText = `${t('cowMilk')}: ${totals.cowQuantity.toFixed(2)}L x Rs. ${customer.cowRate.toFixed(2)}/L`;
+            doc.text(cowCalcText, margin, cursorY);
             doc.text(`Rs. ${totals.cowTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
             cursorY += 6;
         }
 
         if (totals.buffaloQuantity > 0) {
-            doc.text(`${t('totalBuffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)} L`, margin, cursorY);
+            const buffaloCalcText = `${t('buffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)}L x Rs. ${customer.buffaloRate.toFixed(2)}/L`;
+            doc.text(buffaloCalcText, margin, cursorY);
             doc.text(`Rs. ${totals.buffaloTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
             cursorY += 6;
         }
@@ -192,18 +166,47 @@ export default function SummaryPage() {
             doc.setFont('helvetica', 'bold');
             doc.text(`${t('totalMilk')}:`, margin, cursorY);
             doc.text(`Rs. ${totals.milkTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
-            cursorY += 6;
-            doc.setFont('helvetica', 'normal');
+            cursorY += 8;
         }
 
-        if (totals.productsTotalAmount > 0) {
+        const productEntriesForMonth = monthlyTimeline.filter(item => item.type === 'product').map(item => item.data);
+        const paneerEntries = productEntriesForMonth.filter(e => e.productType === 'paneer');
+        const gheeEntries = productEntriesForMonth.filter(e => e.productType === 'ghee');
+
+        if (paneerEntries.length > 0) {
             doc.setFont('helvetica', 'bold');
-            doc.text(`${t('products')}:`, margin, cursorY);
-            doc.text(`Rs. ${totals.productsTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
-            cursorY += 6;
+            doc.text(`${t('paneer')}:`, margin, cursorY);
+            cursorY += 5;
+            doc.setFont('helvetica', 'normal');
+            paneerEntries.forEach(entry => {
+                const entryText = `${format(new Date(entry.date), 'dd MMM')} - ${entry.quantity.toFixed(2)}kg`;
+                doc.text(entryText, margin, cursorY);
+                doc.text(`Rs. ${entry.price.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+                cursorY += 5;
+            });
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${t('paneer')} ${t('totalAmount')}:`, margin, cursorY);
+            doc.text(`Rs. ${totals.paneerTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 8;
+        }
+        
+        if (gheeEntries.length > 0) {
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${t('ghee')}:`, margin, cursorY);
+            cursorY += 5;
+            doc.setFont('helvetica', 'normal');
+            gheeEntries.forEach(entry => {
+                const entryText = `${format(new Date(entry.date), 'dd MMM')} - ${entry.quantity.toFixed(2)}kg`;
+                doc.text(entryText, margin, cursorY);
+                doc.text(`Rs. ${entry.price.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+                cursorY += 5;
+            });
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${t('ghee')} ${t('totalAmount')}:`, margin, cursorY);
+            doc.text(`Rs. ${totals.gheeTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 8;
         }
 
-        cursorY += 2;
         doc.setDrawColor(0);
         doc.setLineWidth(0.2);
         doc.line(margin, cursorY, pageWidth - margin, cursorY);
@@ -445,3 +448,5 @@ export default function SummaryPage() {
         </div>
     );
 }
+
+    

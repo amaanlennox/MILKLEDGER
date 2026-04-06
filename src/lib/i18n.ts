@@ -157,6 +157,8 @@ export const translations = {
     searchCustomer: "Search Customer...",
     noCustomersFound: "No matching customers found.",
     productsTotalAmount: "Products Total Amount",
+    gheeTotalAmount: "Ghee Total Amount",
+    paneerTotalAmount: "Paneer Total Amount",
   },
   hi: {
     appName: "MilkLedger",
@@ -317,7 +319,11 @@ export const translations = {
     searchCustomer: "ग्राहक खोजें...",
     noCustomersFound: "कोई मेल खाने वाला ग्राहक नहीं मिला।",
     productsTotalAmount: "कुल उत्पाद राशि",
+    gheeTotalAmount: "घी कुल राशि",
+    paneerTotalAmount: "पनीर कुल राशि",
   },
 };
 
 export type Language = keyof typeof translations;
+
+    
