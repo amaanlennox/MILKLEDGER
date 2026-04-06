@@ -12,6 +12,7 @@ import { ReminderCard } from "@/components/ReminderCard";
 import { FarmerReminderCard } from "@/components/FarmerReminderCard";
 import { DailySummary } from "@/components/DailySummary";
 import { MonthlyReport } from "@/components/MonthlyReport";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 function DailyStatus() {
   const { customers, entries, farmers, farmerEntries, inAppRemindersEnabled, t } = useAppContext();
@@ -187,7 +188,18 @@ export default function Home() {
         </Link>
       </div>
 
-      <MonthlyReport />
+      <Card className="mt-6">
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="item-1" className="border-none">
+            <AccordionTrigger className="p-6 hover:no-underline">
+              <h2 className="text-2xl font-semibold">{t('monthlyReport')}</h2>
+            </AccordionTrigger>
+            <AccordionContent className="px-6 pb-6">
+              <MonthlyReport />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </Card>
     </div>
   );
 }
