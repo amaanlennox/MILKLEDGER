@@ -1,3 +1,4 @@
+
 export const translations = {
   en: {
     appName: "MilkLedger",
@@ -153,6 +154,9 @@ export const translations = {
     buyerName: "Buyer Name",
     buyerNamePlaceholder: "Local Dairy",
     leftoverSaleSuccess: "Leftover sale entry saved.",
+    searchCustomer: "Search Customer...",
+    noCustomersFound: "No matching customers found.",
+    productsTotalAmount: "Products Total Amount",
   },
   hi: {
     appName: "MilkLedger",
@@ -310,6 +314,9 @@ export const translations = {
     buyerName: "खरीदार का नाम",
     buyerNamePlaceholder: "स्थानीय डेयरी",
     leftoverSaleSuccess: "बची हुई बिक्री प्रविष्टि सहेजी गई।",
+    searchCustomer: "ग्राहक खोजें...",
+    noCustomersFound: "कोई मेल खाने वाला ग्राहक नहीं मिला।",
+    productsTotalAmount: "कुल उत्पाद राशि",
   },
 };
 

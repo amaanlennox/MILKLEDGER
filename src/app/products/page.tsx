@@ -6,20 +6,26 @@ import { useAppContext } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { Home, User, Plus } from "lucide-react";
+import { Home, User, Plus, Search } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Customer, ProductType } from "@/lib/types";
 import { ProductEntryDialog } from "@/components/ProductEntryDialog";
+import { Input } from "@/components/ui/input";
 
 function CustomerListForProduct({ productType }: { productType: ProductType }) {
   const { customers, t } = useAppContext();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const handleAddProductEntry = (customer: Customer) => {
     setSelectedCustomer(customer);
     setDialogOpen(true);
   };
+
+  const filteredCustomers = customers.filter(customer =>
+    customer.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   if (customers.length === 0) {
     return (
@@ -34,24 +40,38 @@ function CustomerListForProduct({ productType }: { productType: ProductType }) {
 
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {customers.map((customer) => (
-          <Card key={customer.id}>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>{customer.name}</CardTitle>
-               <Button size="icon" onClick={() => handleAddProductEntry(customer)}>
-                    <Plus/>
-                    <span className="sr-only">Add Entry</span>
-                </Button>
-            </CardHeader>
-            <CardContent>
-                <p className="text-sm text-muted-foreground capitalize">
-                    {customer.milkTypes.map(t).join(', ')}
-                </p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input
+          placeholder={t('searchCustomer')}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="pl-10"
+        />
       </div>
+      {filteredCustomers.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredCustomers.map((customer) => (
+            <Card key={customer.id}>
+              <CardHeader className="flex-row items-center justify-between">
+                <CardTitle>{customer.name}</CardTitle>
+                 <Button size="icon" onClick={() => handleAddProductEntry(customer)}>
+                      <Plus/>
+                      <span className="sr-only">Add Entry</span>
+                  </Button>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-sm text-muted-foreground capitalize">
+                      {(customer.milkTypes || []).map(t).join(', ')}
+                  </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <p className="text-center text-muted-foreground py-10">{t('noCustomersFound')}</p>
+      )}
+
       {selectedCustomer && (
         <ProductEntryDialog
           open={dialogOpen}

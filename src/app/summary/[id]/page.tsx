@@ -168,15 +168,37 @@ export default function SummaryPage() {
             cursorY = (doc as any).lastAutoTable.finalY + 7;
         }
         
-        doc.setFontSize(9);
+        doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
-        
-        doc.text(`${t('totalAmount')}:`, margin, cursorY);
-        doc.text(`Rs. ${totals.milkTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
-        cursorY += 6;
+        doc.text(t('calculation'), margin, cursorY);
+        cursorY += 7;
 
-        if(totals.productsTotalAmount > 0) {
-            doc.text(`${t('productsSummary')}:`, margin, cursorY);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+
+        if (totals.cowQuantity > 0) {
+            doc.text(`${t('totalCowMilk')}: ${totals.cowQuantity.toFixed(2)} L`, margin, cursorY);
+            doc.text(`Rs. ${totals.cowTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 6;
+        }
+
+        if (totals.buffaloQuantity > 0) {
+            doc.text(`${t('totalBuffaloMilk')}: ${totals.buffaloQuantity.toFixed(2)} L`, margin, cursorY);
+            doc.text(`Rs. ${totals.buffaloTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 6;
+        }
+
+        if (totals.milkTotalAmount > 0) {
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${t('totalMilk')}:`, margin, cursorY);
+            doc.text(`Rs. ${totals.milkTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
+            cursorY += 6;
+            doc.setFont('helvetica', 'normal');
+        }
+
+        if (totals.productsTotalAmount > 0) {
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${t('products')}:`, margin, cursorY);
             doc.text(`Rs. ${totals.productsTotalAmount.toFixed(2)}`, pageWidth - margin, cursorY, { align: 'right' });
             cursorY += 6;
         }
@@ -301,15 +323,20 @@ export default function SummaryPage() {
 
             <Card className="mb-6">
                 <CardHeader className="p-4">
-                    <div className="space-y-3">
-                        <div className="flex justify-between items-baseline">
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center">
                             <p className="text-base font-semibold text-foreground">{t('totalMilk')}</p>
-                            <p className="text-sm text-muted-foreground">Rs. {totals.milkTotalAmount.toFixed(2)}</p>
+                            <div className="text-right">
+                                <p className="font-bold text-lg">{(totals.cowQuantity + totals.buffaloQuantity).toFixed(2)} L</p>
+                                <p className="text-sm text-muted-foreground">Rs. {totals.milkTotalAmount.toFixed(2)}</p>
+                            </div>
                         </div>
-                        <div className="flex justify-between items-baseline">
-                            <p className="text-base font-semibold text-foreground">{t('products')}</p>
-                            <p className="text-sm text-muted-foreground">Rs. {totals.productsTotalAmount.toFixed(2)}</p>
-                        </div>
+                        {totals.productsTotalAmount > 0 && (
+                            <div className="flex justify-between items-center">
+                                <p className="text-base font-semibold text-foreground">{t('products')}</p>
+                                <p className="font-bold text-lg">Rs. {totals.productsTotalAmount.toFixed(2)}</p>
+                            </div>
+                        )}
                         <Separator />
                         <div className="flex justify-between items-center text-lg">
                             <p className="font-bold">{t('grandTotal')}</p>
