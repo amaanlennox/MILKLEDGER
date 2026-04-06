@@ -35,12 +35,14 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
 
     const summaryItems = [
         { 
-            id: 'purchased',
-            title: t('milkPurchased'), 
-            value1: `${summary.milkPurchased.toFixed(2)} L`,
-            value2: `₹${summary.purchaseCost.toFixed(2)}`,
-            icon: ShoppingCart,
-            color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' 
+            id: 'profit',
+            title: t('todaysProfit'), 
+            value1: `₹${summary.profit.toFixed(2)}`, 
+            value2: null,
+            icon: TrendingUp,
+            color: summary.profit >= 0 
+                ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300' 
+                : 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-300'
         },
         { 
             id: 'sold',
@@ -51,22 +53,20 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             color: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
         },
         { 
+            id: 'purchased',
+            title: t('milkPurchased'), 
+            value1: `${summary.milkPurchased.toFixed(2)} L`,
+            value2: `₹${summary.purchaseCost.toFixed(2)}`,
+            icon: ShoppingCart,
+            color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' 
+        },
+        { 
             id: 'extra',
             title: t('productsAndExtra'), 
             value1: `Products: ₹${summary.productSaleAmount.toFixed(2)}`,
             value2: `Leftover: ₹${summary.leftoverSaleAmount.toFixed(2)}`,
             icon: Package,
             color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
-        },
-        { 
-            id: 'profit',
-            title: t('todaysProfit'), 
-            value1: `₹${summary.profit.toFixed(2)}`, 
-            value2: null,
-            icon: TrendingUp,
-            color: summary.profit >= 0 
-                ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300' 
-                : 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-300'
         },
     ];
 
