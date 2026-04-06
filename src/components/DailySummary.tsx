@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { ShoppingCart, ArrowUp, TrendingUp, Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 
 export function DailySummary({ date, title }: { date: Date, title?: string }) {
     const { entries, farmerEntries, productEntries, leftoverSales, t } = useAppContext();
@@ -72,32 +73,38 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
     return (
         <div className="mb-6">
             <h2 className="text-lg font-semibold mb-2 px-1">{title || t('dailySummary')}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-                {summaryItems.map((item, index) => (
-                    <Card key={index} className={cn("border-none", item.color)}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
-                            <item.icon className="h-5 w-5 opacity-80" />
-                        </CardHeader>
-                        <CardContent>
-                             {item.id === 'purchased' || item.id === 'sold' ? (
-                                <div className="flex items-baseline justify-between">
-                                    <span className="text-2xl font-bold">{item.value1}</span>
-                                    {item.value2 && <span className="text-xl font-bold opacity-90">{item.value2}</span>}
-                                </div>
-                             ) : item.id === 'extra' ? (
-                                <div className='space-y-1'>
-                                    {summary.productSaleAmount > 0 && <div className="text-lg font-bold">{item.value1}</div>}
-                                    {summary.leftoverSaleAmount > 0 && <div className="text-lg font-bold">{item.value2}</div>}
-                                    {summary.productSaleAmount === 0 && summary.leftoverSaleAmount === 0 && <div className="text-lg font-bold">₹0.00</div>}
-                                </div>
-                            ) : (
-                                <div className="text-2xl font-bold">{item.value1}</div>
-                            )}
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
+            <Carousel className="w-full" opts={{ align: "start" }}>
+                <CarouselContent>
+                    {summaryItems.map((item, index) => (
+                        <CarouselItem key={index}>
+                            <div className="p-1">
+                                <Card className={cn("border-none", item.color)}>
+                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                        <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
+                                        <item.icon className="h-5 w-5 opacity-80" />
+                                    </CardHeader>
+                                    <CardContent>
+                                        {item.id === 'purchased' || item.id === 'sold' ? (
+                                            <div className="flex items-baseline justify-between">
+                                                <span className="text-2xl font-bold">{item.value1}</span>
+                                                {item.value2 && <span className="text-xl font-bold opacity-90">{item.value2}</span>}
+                                            </div>
+                                        ) : item.id === 'extra' ? (
+                                            <div className='space-y-1'>
+                                                {summary.productSaleAmount > 0 && <div className="text-lg font-bold">{item.value1}</div>}
+                                                {summary.leftoverSaleAmount > 0 && <div className="text-lg font-bold">{item.value2}</div>}
+                                                {summary.productSaleAmount === 0 && summary.leftoverSaleAmount === 0 && <div className="text-lg font-bold">₹0.00</div>}
+                                            </div>
+                                        ) : (
+                                            <div className="text-2xl font-bold">{item.value1}</div>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+            </Carousel>
         </div>
     );
 }
