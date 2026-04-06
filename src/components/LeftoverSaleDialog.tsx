@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -22,14 +21,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/AppContext";
-import { MilkType } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
-import { Switch } from "./ui/switch";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Label } from "@/components/ui/label";
 
@@ -41,21 +38,12 @@ interface LeftoverSaleDialogProps {
 export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogProps) {
   const { addLeftoverSale, t } = useAppContext();
   const { toast } = useToast();
-  const [priceMode, setPriceMode] = useState<'rate' | 'total'>('rate');
 
   const formSchema = z.object({
     milkType: z.enum(["cow", "buffalo"], { required_error: t('milkTypeRequired')}),
     quantity: z.coerce.number().min(0.01, { message: t('quantityRequired') }),
-    rate: z.coerce.number().optional(),
-    total: z.coerce.number().optional(),
-    buyer: z.string().min(1, { message: "Buyer name is required" }),
+    total: z.coerce.number().min(0.01, { message: t('priceRequired') }),
     date: z.date(),
-  }).refine(data => {
-    if (priceMode === 'rate') return data.rate !== undefined && data.rate > 0;
-    return data.total !== undefined && data.total > 0;
-  }, {
-    message: priceMode === 'rate' ? "Rate is required" : "Total amount is required",
-    path: [priceMode],
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -63,52 +51,30 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
     defaultValues: {
       milkType: "cow",
       quantity: 1,
-      buyer: t('buyerNamePlaceholder'),
       date: new Date(),
     },
   });
-
-  const watchedQuantity = form.watch('quantity');
-  const watchedRate = form.watch('rate');
-  const watchedTotal = form.watch('total');
-
-  useEffect(() => {
-    if (priceMode === 'rate' && watchedQuantity && watchedRate) {
-      form.setValue('total', watchedQuantity * watchedRate);
-    }
-  }, [watchedQuantity, watchedRate, priceMode, form]);
-
-  useEffect(() => {
-    if (priceMode === 'total' && watchedQuantity && watchedTotal) {
-        if (watchedQuantity > 0) {
-            form.setValue('rate', watchedTotal / watchedQuantity);
-        }
-    }
-  }, [watchedQuantity, watchedTotal, priceMode, form]);
 
   useEffect(() => {
     if (open) {
       form.reset({
         milkType: "cow",
         quantity: 1,
-        buyer: t('buyerNamePlaceholder'),
         date: new Date(),
-        rate: undefined,
         total: undefined,
       });
     }
   }, [open, form, t]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const finalTotal = priceMode === 'rate' ? (values.quantity * (values.rate || 0)) : (values.total || 0);
-    const finalRate = priceMode === 'total' && values.quantity > 0 ? ((values.total || 0) / values.quantity) : (values.rate || 0);
+    const finalRate = values.quantity > 0 ? (values.total / values.quantity) : 0;
 
     addLeftoverSale({
       milkType: values.milkType,
       quantity: values.quantity,
       rate: finalRate,
-      total: finalTotal,
-      buyer: values.buyer,
+      total: values.total,
+      buyer: t('buyerNamePlaceholder'), // Default buyer
       date: format(values.date, 'yyyy-MM-dd'),
     });
     toast({ title: t('save'), description: t('leftoverSaleSuccess') });
@@ -117,7 +83,7 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-3xl">{t('addLeftoverSale')}</DialogTitle>
         </DialogHeader>
@@ -155,16 +121,6 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
               )}
             />
 
-            <div className="flex items-center space-x-2">
-                <Label htmlFor="price-mode">{t('perLitre')}</Label>
-                <Switch 
-                    id="price-mode"
-                    checked={priceMode === 'total'} 
-                    onCheckedChange={(checked) => setPriceMode(checked ? 'total' : 'rate')}
-                />
-                <Label htmlFor="price-mode">{t('totalAmount')}</Label>
-            </div>
-
             <div className="grid grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
@@ -177,60 +133,26 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
                         </FormItem>
                     )}
                 />
-                {priceMode === 'rate' ? (
-                    <FormField
-                        control={form.control}
-                        name="rate"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>{t('ratePerLitre')}</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                {...field}
-                                value={field.value ?? ''}
-                                onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                ) : (
-                    <FormField
-                        control={form.control}
-                        name="total"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>{t('totalAmount')}</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                {...field}
-                                value={field.value ?? ''}
-                                onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
-                               />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                )}
+                <FormField
+                    control={form.control}
+                    name="total"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('totalAmount')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            {...field}
+                            value={field.value ?? ''}
+                            onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
             </div>
-
-             <FormField
-                control={form.control}
-                name="buyer"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t('buyerName')}</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
 
             <FormField
               control={form.control}
