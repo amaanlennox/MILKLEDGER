@@ -351,6 +351,7 @@ export default function FarmerSummaryPage() {
                 onOpenChange={setPaymentDialogOpen}
                 payment={selectedPayment}
                 farmerId={id}
+                date={new Date()}
             />
         </>
     );

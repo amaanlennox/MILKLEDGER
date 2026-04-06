@@ -24,12 +24,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/AppContext";
 import type { Customer, ProductType } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon } from 'lucide-react';
-import { format } from 'date-fns';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { format, addDays } from 'date-fns';
 
 interface ProductEntryDialogProps {
   open: boolean;
@@ -41,7 +39,6 @@ interface ProductEntryDialogProps {
 export function ProductEntryDialog({ open, onOpenChange, customer, productType }: ProductEntryDialogProps) {
   const { addOrUpdateProductEntry, t } = useAppContext();
   const { toast } = useToast();
-  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const formSchema = z.object({
     quantity: z.coerce.number().min(0.01, { message: t('quantityRequired') }),
@@ -67,6 +64,12 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
       });
     }
   }, [open, form]);
+  
+  const handleDateChange = (days: number) => {
+    const currentDate = form.getValues('date');
+    form.setValue('date', addDays(currentDate, days));
+  };
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     addOrUpdateProductEntry({
@@ -128,37 +131,17 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
               control={form.control}
               name="date"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('date')}</FormLabel>
-                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen} modal={true}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className="w-full justify-start text-left font-normal"
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 z-[60]" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={(date) => {
-                          if(date) {
-                            field.onChange(date);
-                            setCalendarOpen(false);
-                          }
-                        }}
-                        disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                <FormItem>
+                  <FormLabel className="text-center block">{t('date')}</FormLabel>
+                  <div className="flex items-center justify-center gap-4 pt-2">
+                      <Button variant="outline" size="icon" type="button" onClick={() => handleDateChange(-1)}>
+                          <ChevronLeft className="h-5 w-5" />
+                      </Button>
+                      <span className="font-medium text-lg text-center w-40">{field.value ? format(field.value, "PPP") : ''}</span>
+                      <Button variant="outline" size="icon" type="button" onClick={() => handleDateChange(1)}>
+                          <ChevronRight className="h-5 w-5" />
+                      </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

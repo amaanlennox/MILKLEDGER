@@ -26,7 +26,8 @@ import { useAppContext } from "@/context/AppContext";
 import type { FarmerPayment } from "@/lib/types";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns';
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface FarmerPaymentDialogProps {
   open: boolean;
@@ -43,6 +44,7 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId, dat
   const formSchema = z.object({
     amount: z.coerce.number().min(0.01, { message: "Amount must be greater than 0" }),
     note: z.string().optional(),
+    date: z.date(),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -50,6 +52,7 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId, dat
     defaultValues: {
       amount: 0,
       note: "",
+      date: new Date(),
     },
   });
 
@@ -59,21 +62,28 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId, dat
         form.reset({
           amount: payment.amount,
           note: payment.note ?? "",
+          date: new Date(payment.date),
         });
       } else {
         form.reset({
           amount: 0,
           note: "",
+          date: date,
         });
       }
     }
-  }, [payment, open, form]);
+  }, [payment, open, form, date]);
+
+  const handleDateChange = (days: number) => {
+    const currentDate = form.getValues('date');
+    form.setValue('date', addDays(currentDate, days));
+  };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const paymentData = {
       farmerId,
       amount: values.amount,
-      date: payment ? payment.date : format(date, 'yyyy-MM-dd'),
+      date: format(values.date, 'yyyy-MM-dd'),
       note: values.note,
     };
 
@@ -109,12 +119,25 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId, dat
               )}
             />
 
-            <div className="space-y-1">
-                <FormLabel>{t('paymentDate')}</FormLabel>
-                <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
-                    {format(payment ? new Date(payment.date) : date, "PPP")}
-                </div>
-            </div>
+            <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel className="text-center block">{t('paymentDate')}</FormLabel>
+                        <div className="flex items-center justify-center gap-4 pt-2">
+                            <Button variant="outline" size="icon" type="button" onClick={() => handleDateChange(-1)}>
+                                <ChevronLeft className="h-5 w-5" />
+                            </Button>
+                            <span className="font-medium text-lg text-center w-40">{field.value ? format(field.value, "PPP") : ''}</span>
+                            <Button variant="outline" size="icon" type="button" onClick={() => handleDateChange(1)}>
+                                <ChevronRight className="h-5 w-5" />
+                            </Button>
+                        </div>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
 
             <FormField
               control={form.control}
