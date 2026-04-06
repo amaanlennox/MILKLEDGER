@@ -1,17 +1,15 @@
-
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronLeft, Edit, FileDown, Download, Share2, Eye, Package, Milk } from "lucide-react";
+import { ChevronLeft, Edit, FileDown, Eye, Package, Milk } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format, getMonth, getYear, setMonth, setYear } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ProductType } from "@/lib/types";
@@ -24,22 +22,6 @@ export default function SummaryPage() {
     const customer = getCustomerById(id);
     
     const [selectedDate, setSelectedDate] = useState(new Date());
-    const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
-    const [pdfData, setPdfData] = useState<{ blob: Blob, filename: string } | null>(null);
-    const [isShareSupported, setIsShareSupported] = useState(false);
-
-    useEffect(() => {
-        if (typeof window !== 'undefined' && navigator.share && navigator.canShare) {
-            const dummyFile = new File([""], "dummy.pdf", { type: "application/pdf" });
-            try {
-                if (navigator.canShare({ files: [dummyFile] })) {
-                    setIsShareSupported(true);
-                }
-            } catch (e) {
-                setIsShareSupported(false);
-            }
-        }
-    }, []);
 
     const { monthlyTimeline, totals } = useMemo(() => {
         if (!customer) return { monthlyTimeline: [], totals: { cowQuantity: 0, buffaloQuantity: 0, milkTotalAmount: 0, cowTotalAmount: 0, buffaloTotalAmount: 0, productsTotalAmount: 0, grandTotal: 0, paneerQuantity: 0, paneerTotalAmount: 0, gheeQuantity: 0, gheeTotalAmount: 0 }};
@@ -235,41 +217,15 @@ export default function SummaryPage() {
     const handleExportClick = () => {
         const data = generatePdf();
         if (data) {
-            setPdfData(data);
-            setIsActionSheetOpen(true);
-        }
-    };
-    
-    const handleDownload = () => {
-        if (!pdfData) return;
-        const { blob, filename } = pdfData;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        setIsActionSheetOpen(false);
-    };
-
-    const handleShare = async () => {
-        if (!pdfData || !isShareSupported) return;
-    
-        const { blob, filename } = pdfData;
-        const file = new File([blob], filename, { type: "application/pdf" });
-    
-        try {
-            await navigator.share({
-                files: [file],
-                title: customer ? `${customer.name} - ${format(selectedDate, 'LLLL yyyy')}` : t('monthlySummary'),
-                text: t('monthlySummary'),
-            });
-        } catch (error) {
-            console.error("Share failed:", error);
-        } finally {
-            setIsActionSheetOpen(false);
+            const { blob, filename } = data;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     };
 
@@ -422,31 +378,6 @@ export default function SummaryPage() {
                     </div>
                 </CardContent>
             </Card>
-
-            <Sheet open={isActionSheetOpen} onOpenChange={setIsActionSheetOpen}>
-                <SheetContent side="bottom" className="rounded-t-lg">
-                    <SheetHeader>
-                        <SheetTitle className="text-center text-xl">{t('exportOptions')}</SheetTitle>
-                    </SheetHeader>
-                    <div className="grid gap-3 py-4">
-                        <Button onClick={handleDownload} size="lg" className="w-full">
-                            <Download className="mr-3 h-5 w-5" />
-                            {t('downloadPDF')}
-                        </Button>
-                        {isShareSupported && (
-                            <Button onClick={handleShare} size="lg" className="w-full">
-                                <Share2 className="mr-3 h-5 w-5" />
-                                {t('sharePDF')}
-                            </Button>
-                        )}
-                        <Button variant="outline" size="lg" onClick={() => setIsActionSheetOpen(false)} className="w-full">
-                            {t('cancel')}
-                        </Button>
-                    </div>
-                </SheetContent>
-            </Sheet>
         </div>
     );
 }
-
-    
