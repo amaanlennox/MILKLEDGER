@@ -11,6 +11,7 @@ import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carouse
 import { ReminderCard } from "@/components/ReminderCard";
 import { FarmerReminderCard } from "@/components/FarmerReminderCard";
 import { DailySummary } from "@/components/DailySummary";
+import { MonthlyReport } from "@/components/MonthlyReport";
 
 function DailyStatus() {
   const { customers, entries, farmers, farmerEntries, inAppRemindersEnabled, t } = useAppContext();
@@ -185,6 +186,8 @@ export default function Home() {
           </Card>
         </Link>
       </div>
+
+      <MonthlyReport />
     </div>
   );
 }
