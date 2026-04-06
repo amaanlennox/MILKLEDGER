@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { ShoppingCart, ArrowUp, IndianRupee, TrendingUp, Package, ArrowDown, Zap } from 'lucide-react';
+import { ShoppingCart, ArrowUp, TrendingUp, Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function DailySummary({ date, title }: { date: Date, title?: string }) {
@@ -29,49 +29,39 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
         const purchaseCost = farmerEntriesForDate.reduce((sum, e) => sum + (e.cowQuantity * e.cowRate) + (e.buffaloQuantity * e.buffaloRate), 0);
         const profit = revenue - purchaseCost;
 
-        return { milkPurchased, milkSold, revenue, purchaseCost, profit, productSaleAmount, leftoverSaleAmount };
+        return { milkPurchased, milkSold, revenue, purchaseCost, profit, productSaleAmount, leftoverSaleAmount, milkSaleAmount };
     }, [dateString, entries, farmerEntries, productEntries, leftoverSales]);
 
     const summaryItems = [
         { 
+            id: 'purchased',
             title: t('milkPurchased'), 
-            value: `${summary.milkPurchased.toFixed(2)} L`, 
+            value1: `${summary.milkPurchased.toFixed(2)} L`,
+            value2: `₹${summary.purchaseCost.toFixed(2)} cost`,
             icon: ShoppingCart,
-            color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300' 
+            color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' 
         },
         { 
+            id: 'sold',
             title: t('milkSold'), 
-            value: `${summary.milkSold.toFixed(2)} L`, 
+            value1: `${summary.milkSold.toFixed(2)} L`, 
+            value2: `₹${summary.milkSaleAmount.toFixed(2)} revenue`,
             icon: ArrowUp,
-            color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
-        },
-        { 
-            title: t('productsSold'), 
-            value: `₹${summary.productSaleAmount.toFixed(2)}`, 
-            icon: Package,
-            color: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300'
-        },
-        { 
-            title: t('leftoverSold'), 
-            value: `₹${summary.leftoverSaleAmount.toFixed(2)}`, 
-            icon: Zap,
-            color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300'
-        },
-        { 
-            title: t('todaysRevenue'), 
-            value: `₹${summary.revenue.toFixed(2)}`, 
-            icon: IndianRupee,
             color: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
         },
         { 
-            title: t('purchaseCost'), 
-            value: `₹${summary.purchaseCost.toFixed(2)}`, 
-            icon: ArrowDown,
-            color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
+            id: 'extra',
+            title: t('productsAndExtra'), 
+            value1: `Products: ₹${summary.productSaleAmount.toFixed(2)}`,
+            value2: `Leftover: ₹${summary.leftoverSaleAmount.toFixed(2)}`,
+            icon: Package,
+            color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
         },
         { 
+            id: 'profit',
             title: t('todaysProfit'), 
-            value: `₹${summary.profit.toFixed(2)}`, 
+            value1: `₹${summary.profit.toFixed(2)}`, 
+            value2: null,
             icon: TrendingUp,
             color: summary.profit >= 0 
                 ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300' 
@@ -82,7 +72,7 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
     return (
         <div className="mb-6">
             <h2 className="text-lg font-semibold mb-2 px-1">{title || t('dailySummary')}</h2>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
                 {summaryItems.map((item, index) => (
                     <Card key={index} className={cn("border-none", item.color)}>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -90,7 +80,17 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
                             <item.icon className="h-5 w-5 opacity-80" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">{item.value}</div>
+                             {item.id === 'extra' ? (
+                                <>
+                                    <div className="text-lg font-bold">{item.value1}</div>
+                                    {summary.leftoverSaleAmount > 0 && <div className="text-lg font-bold">{item.value2}</div>}
+                                </>
+                            ) : (
+                                <>
+                                    <div className="text-2xl font-bold">{item.value1}</div>
+                                    {item.value2 && <p className="text-xs text-muted-foreground">{item.value2}</p>}
+                                </>
+                            )}
                         </CardContent>
                     </Card>
                 ))}
