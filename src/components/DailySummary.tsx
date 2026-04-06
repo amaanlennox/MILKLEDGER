@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from 'react';
@@ -6,6 +5,7 @@ import { useAppContext } from '@/context/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { ShoppingCart, ArrowUp, IndianRupee, TrendingUp, Package, ArrowDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function DailySummary({ date, title }: { date: Date, title?: string }) {
     const { entries, farmerEntries, productEntries, t } = useAppContext();
@@ -30,12 +30,44 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
     }, [dateString, entries, farmerEntries, productEntries]);
 
     const summaryItems = [
-        { title: t('milkPurchased'), value: `${summary.milkPurchased.toFixed(2)} L`, icon: ShoppingCart },
-        { title: t('milkSold'), value: `${summary.milkSold.toFixed(2)} L`, icon: ArrowUp },
-        { title: t('todaysRevenue'), value: `₹${summary.revenue.toFixed(2)}`, icon: IndianRupee },
-        { title: t('purchaseCost'), value: `₹${summary.purchaseCost.toFixed(2)}`, icon: ArrowDown },
-        { title: t('productsSold'), value: `₹${summary.productSaleAmount.toFixed(2)}`, icon: Package },
-        { title: t('todaysProfit'), value: `₹${summary.profit.toFixed(2)}`, icon: TrendingUp },
+        { 
+            title: t('milkPurchased'), 
+            value: `${summary.milkPurchased.toFixed(2)} L`, 
+            icon: ShoppingCart,
+            color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300' 
+        },
+        { 
+            title: t('milkSold'), 
+            value: `${summary.milkSold.toFixed(2)} L`, 
+            icon: ArrowUp,
+            color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
+        },
+        { 
+            title: t('todaysRevenue'), 
+            value: `₹${summary.revenue.toFixed(2)}`, 
+            icon: IndianRupee,
+            color: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
+        },
+        { 
+            title: t('purchaseCost'), 
+            value: `₹${summary.purchaseCost.toFixed(2)}`, 
+            icon: ArrowDown,
+            color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
+        },
+        { 
+            title: t('productsSold'), 
+            value: `₹${summary.productSaleAmount.toFixed(2)}`, 
+            icon: Package,
+            color: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300'
+        },
+        { 
+            title: t('todaysProfit'), 
+            value: `₹${summary.profit.toFixed(2)}`, 
+            icon: TrendingUp,
+            color: summary.profit >= 0 
+                ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300' 
+                : 'bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-300'
+        },
     ];
 
     return (
@@ -43,10 +75,10 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             <h2 className="text-lg font-semibold mb-2 px-1">{title || t('dailySummary')}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {summaryItems.map((item, index) => (
-                    <Card key={index}>
+                    <Card key={index} className={cn("border-none", item.color)}>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
-                            <item.icon className="h-5 w-5 text-muted-foreground" />
+                            <item.icon className="h-5 w-5 opacity-80" />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">{item.value}</div>
