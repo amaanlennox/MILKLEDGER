@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -183,7 +184,15 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>{t('ratePerLitre')}</FormLabel>
-                            <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                {...field}
+                                value={field.value ?? ''}
+                                onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                              />
+                            </FormControl>
                             <FormMessage />
                             </FormItem>
                         )}
@@ -195,7 +204,15 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>{t('totalAmount')}</FormLabel>
-                            <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                {...field}
+                                value={field.value ?? ''}
+                                onChange={e => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                               />
+                            </FormControl>
                             <FormMessage />
                             </FormItem>
                         )}
