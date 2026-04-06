@@ -334,7 +334,16 @@ export default function SummaryPage() {
                         {totals.productsTotalAmount > 0 && (
                             <div className="flex justify-between items-center">
                                 <p className="text-base font-semibold text-foreground">{t('products')}</p>
-                                <p className="font-bold text-lg">Rs. {totals.productsTotalAmount.toFixed(2)}</p>
+                                <div className="text-right">
+                                    <p className="font-bold text-lg">{(totals.paneerQuantity + totals.gheeQuantity).toFixed(2)} kg</p>
+                                    <p className="text-sm text-muted-foreground">Rs. {totals.productsTotalAmount.toFixed(2)}</p>
+                                    <p className="text-xs text-muted-foreground capitalize">
+                                        {[
+                                            totals.paneerQuantity > 0 && t('paneer'),
+                                            totals.gheeQuantity > 0 && t('ghee')
+                                        ].filter(Boolean).join(' / ')}
+                                    </p>
+                                </div>
                             </div>
                         )}
                         <Separator />
