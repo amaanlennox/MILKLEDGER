@@ -37,7 +37,7 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             id: 'purchased',
             title: t('milkPurchased'), 
             value1: `${summary.milkPurchased.toFixed(2)} L`,
-            value2: `₹${summary.purchaseCost.toFixed(2)} cost`,
+            value2: `₹${summary.purchaseCost.toFixed(2)}`,
             icon: ShoppingCart,
             color: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300' 
         },
@@ -45,7 +45,7 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
             id: 'sold',
             title: t('milkSold'), 
             value1: `${summary.milkSold.toFixed(2)} L`, 
-            value2: `₹${summary.milkSaleAmount.toFixed(2)} revenue`,
+            value2: `₹${summary.milkSaleAmount.toFixed(2)}`,
             icon: ArrowUp,
             color: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
         },
@@ -80,16 +80,19 @@ export function DailySummary({ date, title }: { date: Date, title?: string }) {
                             <item.icon className="h-5 w-5 opacity-80" />
                         </CardHeader>
                         <CardContent>
-                             {item.id === 'extra' ? (
-                                <>
-                                    <div className="text-lg font-bold">{item.value1}</div>
+                             {item.id === 'purchased' || item.id === 'sold' ? (
+                                <div className="flex items-baseline justify-between">
+                                    <span className="text-2xl font-bold">{item.value1}</span>
+                                    {item.value2 && <span className="text-xl font-bold opacity-90">{item.value2}</span>}
+                                </div>
+                             ) : item.id === 'extra' ? (
+                                <div className='space-y-1'>
+                                    {summary.productSaleAmount > 0 && <div className="text-lg font-bold">{item.value1}</div>}
                                     {summary.leftoverSaleAmount > 0 && <div className="text-lg font-bold">{item.value2}</div>}
-                                </>
+                                    {summary.productSaleAmount === 0 && summary.leftoverSaleAmount === 0 && <div className="text-lg font-bold">₹0.00</div>}
+                                </div>
                             ) : (
-                                <>
-                                    <div className="text-2xl font-bold">{item.value1}</div>
-                                    {item.value2 && <p className="text-xs text-muted-foreground">{item.value2}</p>}
-                                </>
+                                <div className="text-2xl font-bold">{item.value1}</div>
                             )}
                         </CardContent>
                     </Card>
