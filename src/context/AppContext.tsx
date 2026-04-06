@@ -39,6 +39,7 @@ interface AppContextType {
   restoreBackup: (backupData: any) => boolean;
   inAppRemindersEnabled: boolean;
   setInAppRemindersEnabled: (enabled: boolean) => void;
+  resetAllData: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -266,10 +267,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  const resetAllData = useCallback(async () => {
+    // Clear state
+    setCustomers([]);
+    setEntries([]);
+    setFarmers([]);
+    setFarmerEntries([]);
+    setFarmerPayments([]);
+    setProductEntries([]);
+    setLeftoverSales([]);
+
+    try {
+      await db.del('customers');
+      await db.del('entries');
+      await db.del('farmers');
+      await db.del('farmerEntries');
+      await db.del('farmerPayments');
+      await db.del('productEntries');
+      await db.del('leftoverSales');
+    } catch (error) {
+      console.error("Failed to clear IndexedDB:", error);
+    }
+  }, []);
+
   if (!isDataLoaded) return null;
 
   return (
-    <AppContext.Provider value={{ customers, entries, farmers, farmerEntries, farmerPayments, productEntries, leftoverSales, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, addFarmer, updateFarmer, deleteFarmer, addOrUpdateFarmerEntry, getFarmerEntry, getFarmerById, addFarmerPayment, updateFarmerPayment, deleteFarmerPayment, addOrUpdateProductEntry, deleteProductEntry, addLeftoverSale, language, setLanguage, t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled }}>
+    <AppContext.Provider value={{ customers, entries, farmers, farmerEntries, farmerPayments, productEntries, leftoverSales, addCustomer, updateCustomer, deleteCustomer, addOrUpdateEntry, getEntry, getCustomerById, addFarmer, updateFarmer, deleteFarmer, addOrUpdateFarmerEntry, getFarmerEntry, getFarmerById, addFarmerPayment, updateFarmerPayment, deleteFarmerPayment, addOrUpdateProductEntry, deleteProductEntry, addLeftoverSale, language, setLanguage, t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled, resetAllData }}>
       {children}
     </AppContext.Provider>
   );

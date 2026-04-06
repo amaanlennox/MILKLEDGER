@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/AppContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import Link from "next/link";
-import { Home, Upload, Download } from "lucide-react";
+import { Home, Upload, Download, Trash2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -22,11 +22,12 @@ import {
 import { Switch } from "@/components/ui/switch";
 
 export default function SettingsPage() {
-  const { t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled } = useAppContext();
+  const { t, exportBackup, restoreBackup, inAppRemindersEnabled, setInAppRemindersEnabled, resetAllData } = useAppContext();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupFileContent, setBackupFileContent] = useState<any>(null);
   const [isImportAlertOpen, setIsImportAlertOpen] = useState(false);
+  const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
 
   const handleExport = () => {
     exportBackup();
@@ -84,6 +85,14 @@ export default function SettingsPage() {
   const handleImportClick = () => {
       fileInputRef.current?.click();
   }
+
+  const handleResetConfirm = () => {
+    resetAllData();
+    toast({
+      title: t('resetSuccess'),
+    });
+    setIsResetAlertOpen(false);
+  };
 
   return (
     <>
@@ -159,6 +168,23 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          <Card className="border-destructive">
+            <CardHeader>
+              <CardTitle className="text-2xl text-destructive">{t('dangerZone')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div>
+                <h3 className="font-semibold text-lg">{t('resetAppData')}</h3>
+                <p className="text-base text-muted-foreground">{t('resetDescription')}</p>
+                <Button onClick={() => setIsResetAlertOpen(true)} variant="destructive" className="mt-3" size="lg">
+                  <Trash2 className="mr-2 h-5 w-5" />
+                  {t('resetAppData')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
         </div>
       </div>
 
@@ -173,6 +199,23 @@ export default function SettingsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setBackupFileContent(null)}>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleImportConfirm}>
+              {t('proceed')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isResetAlertOpen} onOpenChange={setIsResetAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('resetWarningTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('resetWarningDescription')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleResetConfirm} className="bg-destructive hover:bg-destructive/90">
               {t('proceed')}
             </AlertDialogAction>
           </AlertDialogFooter>

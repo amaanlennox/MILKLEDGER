@@ -159,6 +159,12 @@ export const translations = {
     productsTotalAmount: "Products Total Amount",
     gheeTotalAmount: "Ghee Total Amount",
     paneerTotalAmount: "Paneer Total Amount",
+    dangerZone: "Danger Zone",
+    resetAppData: "Reset App Data",
+    resetDescription: "This will permanently delete all data, including customers, farmers, and entries.",
+    resetWarningTitle: "Are you sure you want to reset all data?",
+    resetWarningDescription: "This action is irreversible and will permanently delete all application data. Your app will be reset to its initial state.",
+    resetSuccess: "Application data has been reset.",
   },
   hi: {
     appName: "MilkLedger",
@@ -321,6 +327,12 @@ export const translations = {
     productsTotalAmount: "कुल उत्पाद राशि",
     gheeTotalAmount: "घी कुल राशि",
     paneerTotalAmount: "पनीर कुल राशि",
+    dangerZone: "खतरा क्षेत्र",
+    resetAppData: "ऐप डेटा रीसेट करें",
+    resetDescription: "यह ग्राहकों, किसानों और प्रविष्टियों सहित सभी डेटा को स्थायी रूप से हटा देगा।",
+    resetWarningTitle: "क्या आप वाकई सभी डेटा रीसेट करना चाहते हैं?",
+    resetWarningDescription: "यह क्रिया अपरिवर्तनीय है और सभी एप्लिकेशन डेटा को स्थायी रूप से हटा देगी। आपका ऐप अपनी प्रारंभिक स्थिति में रीसेट हो जाएगा।",
+    resetSuccess: "एप्लिकेशन डेटा रीसेट कर दिया गया है।",
   },
 };
 
