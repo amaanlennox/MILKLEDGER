@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -25,9 +26,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CustomersPage() {
-  const { customers, deleteCustomer, t } = useAppContext();
+  const { customers, deleteCustomer, t, isDataLoaded } = useAppContext();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
 
@@ -40,6 +42,31 @@ export default function CustomersPage() {
     setSelectedCustomer(customer);
     setDialogOpen(true);
   };
+
+  if (!isDataLoaded) {
+    return (
+      <div className="container mx-auto p-6 animate-pulse">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+          <div>
+            <Skeleton className="h-6 w-32 mb-2" />
+            <Skeleton className="h-10 w-64" />
+          </div>
+          <Skeleton className="h-12 w-40 rounded-md" />
+        </div>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-5 w-64 mt-2" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-lg" />
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
   
   return (
     <div className="container mx-auto p-6">

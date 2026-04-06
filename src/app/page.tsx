@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from "react";
@@ -13,6 +14,7 @@ import { FarmerReminderCard } from "@/components/FarmerReminderCard";
 import { DailySummary } from "@/components/DailySummary";
 import { MonthlyReport } from "@/components/MonthlyReport";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function DailyStatus() {
   const { customers, entries, farmers, farmerEntries, inAppRemindersEnabled, t } = useAppContext();
@@ -109,9 +111,45 @@ function DailyStatus() {
   );
 }
 
+function DashboardSkeleton() {
+  return (
+    <div className="container mx-auto p-6 animate-pulse">
+      <div className="flex justify-between items-center mb-6">
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="h-10 w-10 rounded-md" />
+      </div>
+      <div className="mb-6">
+        <Skeleton className="h-6 w-40 mb-2" />
+        <div className="w-full">
+          <div className="p-1">
+            <Skeleton className="h-24 w-full rounded-lg" />
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-4">
+        {[...Array(5)].map((_, i) => (
+          <Skeleton key={i} className="h-20 w-full rounded-lg" />
+        ))}
+      </div>
+      <Card className="mt-6">
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="item-1" className="border-none">
+            <AccordionTrigger className="p-6 hover:no-underline">
+              <Skeleton className="h-8 w-48" />
+            </AccordionTrigger>
+          </AccordionItem>
+        </Accordion>
+      </Card>
+    </div>
+  )
+}
 
 export default function Home() {
-  const { t } = useAppContext();
+  const { t, isDataLoaded } = useAppContext();
+
+  if (!isDataLoaded) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <div className="container mx-auto p-6">

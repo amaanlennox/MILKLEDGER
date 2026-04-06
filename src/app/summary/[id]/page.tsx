@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -13,11 +14,12 @@ import { Separator } from "@/components/ui/separator";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ProductType } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SummaryPage() {
     const params = useParams();
     const id = params.id as string;
-    const { getCustomerById, entries, productEntries, t } = useAppContext();
+    const { getCustomerById, entries, productEntries, t, isDataLoaded } = useAppContext();
 
     const customer = getCustomerById(id);
     
@@ -228,6 +230,30 @@ export default function SummaryPage() {
             URL.revokeObjectURL(url);
         }
     };
+
+    if (!isDataLoaded) {
+      return (
+        <div className="container mx-auto p-4 sm:p-6 animate-pulse">
+            <Skeleton className="h-6 w-40 mb-2" />
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
+                <div>
+                    <Skeleton className="h-9 w-48 mb-2" />
+                    <Skeleton className="h-7 w-40" />
+                </div>
+                <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
+                    <Skeleton className="h-11 w-full rounded-md" />
+                    <Skeleton className="h-11 w-full rounded-md" />
+                    <div className="col-span-2 grid grid-cols-2 gap-2">
+                        <Skeleton className="h-11 w-full rounded-md" />
+                        <Skeleton className="h-11 w-full rounded-md" />
+                    </div>
+                </div>
+            </div>
+            <Skeleton className="h-48 w-full mb-6 rounded-lg" />
+            <Skeleton className="h-96 w-full rounded-lg" />
+        </div>
+      )
+    }
 
     if (!customer) {
         return (

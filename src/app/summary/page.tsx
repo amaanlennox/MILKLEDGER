@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAppContext } from "@/context/AppContext";
@@ -7,9 +8,36 @@ import Link from "next/link";
 import { User, Home, Tractor } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SummaryListPage() {
-  const { customers, farmers, t } = useAppContext();
+  const { customers, farmers, t, isDataLoaded } = useAppContext();
+
+  if (!isDataLoaded) {
+    return (
+      <div className="container mx-auto p-6 animate-pulse">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <Skeleton className="h-6 w-32 mb-2" />
+            <Skeleton className="h-10 w-64" />
+          </div>
+        </div>
+        <Tabs defaultValue="customers" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+            </TabsList>
+            <TabsContent value="customers" className="mt-4">
+              <div className="grid gap-4">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-36 w-full rounded-lg" />
+                ))}
+              </div>
+            </TabsContent>
+        </Tabs>
+      </div>
+    )
+  }
 
   return (
     <div className="container mx-auto p-6">

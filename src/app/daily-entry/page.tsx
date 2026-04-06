@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FarmerPaymentDialog } from '@/components/FarmerPaymentDialog';
 import { LeftoverSaleDialog } from '@/components/LeftoverSaleDialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function CustomerEntryCard({ customer, date }: { customer: Customer, date: Date }) {
     const { getEntry, addOrUpdateEntry, t } = useAppContext();
@@ -283,7 +284,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
 }
 
 function DailyEntryContent() {
-    const { customers, farmers, t } = useAppContext();
+    const { customers, farmers, t, isDataLoaded } = useAppContext();
     const searchParams = useSearchParams();
     const dateParam = searchParams.get('date');
     const [date, setDate] = useState(dateParam ? new Date(dateParam) : new Date());
@@ -295,6 +296,41 @@ function DailyEntryContent() {
             setDate(d);
             setCalendarOpen(false);
         }
+    }
+
+    if (!isDataLoaded) {
+      return (
+        <div className="container mx-auto p-4 sm:p-6 animate-pulse">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
+            <div>
+              <Skeleton className="h-5 w-24 mb-1" />
+              <Skeleton className="h-9 w-40" />
+            </div>
+            <div className='flex gap-2 items-center'>
+              <Skeleton className="h-12 w-[240px] rounded-md" />
+              <Skeleton className="h-12 w-12 rounded-md" />
+            </div>
+          </div>
+          <Tabs defaultValue="customers" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+            </TabsList>
+            <TabsContent value="customers" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-8 w-64" />
+                </CardHeader>
+                <CardContent className="p-4">
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-lg" />)}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      )
     }
 
     return (
