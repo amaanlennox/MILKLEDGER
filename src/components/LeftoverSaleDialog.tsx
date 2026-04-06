@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -23,9 +24,6 @@ import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/AppContext";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -33,9 +31,10 @@ import { Label } from "@/components/ui/label";
 interface LeftoverSaleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  date: Date;
 }
 
-export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogProps) {
+export function LeftoverSaleDialog({ open, onOpenChange, date }: LeftoverSaleDialogProps) {
   const { addLeftoverSale, t } = useAppContext();
   const { toast } = useToast();
 
@@ -43,7 +42,6 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
     milkType: z.enum(["cow", "buffalo"], { required_error: t('milkTypeRequired')}),
     quantity: z.coerce.number().min(0.01, { message: t('quantityRequired') }),
     total: z.coerce.number().min(0.01, { message: t('priceRequired') }),
-    date: z.date(),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -51,7 +49,6 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
     defaultValues: {
       milkType: "cow",
       quantity: 1,
-      date: new Date(),
     },
   });
 
@@ -60,11 +57,10 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
       form.reset({
         milkType: "cow",
         quantity: 1,
-        date: new Date(),
         total: undefined,
       });
     }
-  }, [open, form, t]);
+  }, [open, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const finalRate = values.quantity > 0 ? (values.total / values.quantity) : 0;
@@ -75,7 +71,7 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
       rate: finalRate,
       total: values.total,
       buyer: t('buyerNamePlaceholder'), // Default buyer
-      date: format(values.date, 'yyyy-MM-dd'),
+      date: format(date, 'yyyy-MM-dd'),
     });
     toast({ title: t('save'), description: t('leftoverSaleSuccess') });
     onOpenChange(false);
@@ -153,35 +149,14 @@ export function LeftoverSaleDialog({ open, onOpenChange }: LeftoverSaleDialogPro
                     )}
                 />
             </div>
+            
+            <div className="space-y-1">
+                <Label>{t('date')}</Label>
+                <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                    {format(date, "PPP")}
+                </div>
+            </div>
 
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('date')}</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button variant={"outline"} className="w-full justify-start text-left font-normal">
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 z-[60]" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <DialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4">
               <Button type="submit" size="lg" className="w-full sm:w-auto">{t('save')}</Button>

@@ -130,7 +130,7 @@ export function ProductEntryDialog({ open, onOpenChange, customer, productType }
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>{t('date')}</FormLabel>
-                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen} modal={true}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button

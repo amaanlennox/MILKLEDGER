@@ -276,6 +276,7 @@ function FarmerPurchaseCard({ farmer, date }: { farmer: Farmer, date: Date }) {
                 onOpenChange={setPaymentDialogOpen}
                 payment={null}
                 farmerId={farmer.id}
+                date={date}
             />
         </>
     )
@@ -384,7 +385,7 @@ function DailyEntryContent() {
                     </Card>
                 </TabsContent>
             </Tabs>
-            <LeftoverSaleDialog open={leftoverDialogOpen} onOpenChange={setLeftoverDialogOpen} />
+            <LeftoverSaleDialog open={leftoverDialogOpen} onOpenChange={setLeftoverDialogOpen} date={date} />
         </div>
     )
 }

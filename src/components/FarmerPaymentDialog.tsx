@@ -26,9 +26,6 @@ import { useAppContext } from "@/context/AppContext";
 import type { FarmerPayment } from "@/lib/types";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface FarmerPaymentDialogProps {
@@ -36,15 +33,15 @@ interface FarmerPaymentDialogProps {
   onOpenChange: (open: boolean) => void;
   payment: FarmerPayment | null;
   farmerId: string;
+  date: Date;
 }
 
-export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: FarmerPaymentDialogProps) {
+export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId, date }: FarmerPaymentDialogProps) {
   const { addFarmerPayment, updateFarmerPayment, t } = useAppContext();
   const { toast } = useToast();
 
   const formSchema = z.object({
     amount: z.coerce.number().min(0.01, { message: "Amount must be greater than 0" }),
-    date: z.date(),
     note: z.string().optional(),
   });
 
@@ -52,7 +49,6 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: F
     resolver: zodResolver(formSchema),
     defaultValues: {
       amount: 0,
-      date: new Date(),
       note: "",
     },
   });
@@ -62,13 +58,11 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: F
       if (payment) {
         form.reset({
           amount: payment.amount,
-          date: new Date(payment.date),
           note: payment.note ?? "",
         });
       } else {
         form.reset({
           amount: 0,
-          date: new Date(),
           note: "",
         });
       }
@@ -79,7 +73,7 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: F
     const paymentData = {
       farmerId,
       amount: values.amount,
-      date: format(values.date, 'yyyy-MM-dd'),
+      date: payment ? payment.date : format(date, 'yyyy-MM-dd'),
       note: values.note,
     };
 
@@ -87,7 +81,7 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: F
       updateFarmerPayment({ ...payment, ...paymentData });
       toast({ title: t('updatePaymentSuccess') });
     } else {
-      addFarmerPayment(paymentData);
+      addFarmerPayment(paymentData as Omit<FarmerPayment, 'id'>);
       toast({ title: t('addPaymentSuccess') });
     }
     onOpenChange(false);
@@ -115,37 +109,12 @@ export function FarmerPaymentDialog({ open, onOpenChange, payment, farmerId }: F
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('paymentDate')}</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className="w-full justify-start text-left font-normal"
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-1">
+                <FormLabel>{t('paymentDate')}</FormLabel>
+                <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                    {format(payment ? new Date(payment.date) : date, "PPP")}
+                </div>
+            </div>
 
             <FormField
               control={form.control}
